@@ -1,77 +1,77 @@
-# مستند جامع ساختار و محتویات Export دادهٔ ChatGPT
+# ChatGPT Export Format Forensics
 
-## وضعیت و روش شواهد
+## Purpose and evidence policy
 
-این سند برای طراحی مفسر و Mapper پروژهٔ ChatBus نوشته شده است. هدف آن مستندسازی ساختار قابل مشاهدهٔ Export، تفکیک واقعیت‌های تأییدشده از فرضیه‌ها، ثبت ابهام‌ها، و تعریف نمونه‌هایی است که می‌توانند هر ابهام را برطرف کنند.
+This document describes the observable structure and contents of a ChatGPT data export for the ChatBus import and mapping project. It separates confirmed observations from community reports and unresolved assumptions. It also defines the samples and export scenarios required to resolve each ambiguity.
 
-تاریخ تهیه: ۲۰۲۶-۱۲-۱۶
+Date prepared: 2026-12-17
 
-سطح شواهد:
+Evidence levels:
 
-- تأییدشده در Export واقعی: از فایل‌های Export واقعی کاربر و گزارش Deep Inspection استخراج شده است.
-- تأییدشده در کد/تست: در Adapter و fixtureهای پروژهٔ ChatBus آزمایش شده است.
-- گزارش‌شده توسط جامعه: در پروژه‌ها یا بحث‌های عمومی دیده شده، اما قرارداد رسمی OpenAI نیست.
-- نامشخص: برای نتیجه‌گیری به نمونهٔ دیگری نیاز دارد.
+- Confirmed in the real export: observed in the user's export and the Deep Inspection reports.
+- Confirmed in code/tests: exercised by the ChatBus adapter and regression fixtures.
+- Community-reported: observed in public tools or discussions, but not an official OpenAI contract.
+- Unresolved: requires another export or a controlled test.
 
-## ۱. آنچه OpenAI رسماً اعلام می‌کند
+## 1. What OpenAI officially documents
 
-OpenAI Export را به‌عنوان یک ZIP شامل تاریخچهٔ گفتگو و سایر داده‌های مرتبط ارائه می‌کند. راهنمای رسمی فعلی می‌گوید ZIP جدید معمولاً شامل index.html به‌عنوان viewer و فایل‌های داده، از جمله JSON گفتگوها، است؛ Exportهای قدیمی‌تر ممکن است به‌جای آن chat.html داشته باشند. Viewer فایل‌ها را در مرورگر محلی پردازش می‌کند و فایل اصلی را تغییر نمی‌دهد.
+OpenAI describes a ChatGPT export as a ZIP containing chat history and other relevant account data. The current official guide says that a recent ZIP normally contains index.html as an export viewer and data files, including conversation JSON. Earlier exports may contain chat.html instead. The viewer processes the files locally in the browser and does not modify the original files.
 
-منبع رسمی: [Exporting your ChatGPT history and data](https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data)
+Official source: [Exporting your ChatGPT history and data](https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data)
 
-در حساب‌های شخصی واجد شرایط، درخواست Export از مسیر Settings → Data controls → Export data یا Privacy Portal انجام می‌شود. در Business، Enterprise و Healthcare، self-service export ممکن است در دسترس نباشد و باید از مدیر workspace پیگیری شود؛ Edu به تنظیم مدیر وابسته است.
+Eligible personal accounts can request an export from Settings → Data controls → Export data or through the Privacy Portal. Self-service export may not be available for Business, Enterprise, or Healthcare workspaces; Edu availability depends on administrator settings.
 
-منبع رسمی: [Data controls in ChatGPT](https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt)
+Official source: [Data controls in ChatGPT](https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt)
 
-اگر Export ناقص به نظر می‌رسد، OpenAI پیشنهاد می‌کند حساب و workspace درست بررسی شود، Export از Privacy Portal تکرار شود و در صورت تداوم مشکل، نمونهٔ دقیق دادهٔ مفقود، تاریخ تقریبی و این‌که داده هنوز در ChatGPT یا Codex دیده می‌شود یا نه، به Support اعلام شود. Chat حذف‌شده از طریق Export قابل بازیابی نیست.
+When an export appears incomplete, OpenAI recommends checking the correct account and workspace, requesting another export through the Privacy Portal, and contacting Support with missing-data details, approximate dates, and whether the data is still visible in ChatGPT or Codex. Deleted chats cannot be restored through an export.
 
-منبع رسمی: [Privacy Center in ChatGPT](https://help.openai.com/en/articles/20001488-privacy-center-in-chatgpt)
+Official source: [Privacy Center in ChatGPT](https://help.openai.com/en/articles/20001488-privacy-center-in-chatgpt)
 
-OpenAI در این منابع عمومی، schema پایدار و رسمی برای همهٔ JSONها، mapping، content.parts، assetها یا index.html منتشر نکرده است. بنابراین نام فیلدها و معنای دقیق آن‌ها باید برای هر نسل Export با شواهد واقعی اعتبارسنجی شود.
+OpenAI does not publish a complete, stable, versioned public schema for every JSON dataset, mapping field, content.parts variant, asset reference, or index.html implementation. Field names and meanings must therefore be validated against each generation of real exports.
 
-## ۲. شواهد Export واقعی بررسی‌شده
+## 2. Evidence from the real export inspected
 
-گزارش واقعی کاربر با Inspect-ChatGPT-Export-Deep.ps1 چنین تصویری داده است:
+The user's export was inspected with Inspect-ChatGPT-Export-Deep.ps1:
 
-| شاخص | مقدار مشاهده‌شده |
+| Metric | Observed value |
 |---|---:|
-| فایل‌ها | ۱۷ |
-| JSONها | ۹ |
-| مکالمه‌ها | ۵ |
-| mapping nodeها | ۴۹ |
-| پیام‌های دارای message | ۴۴ |
-| یال‌های قابل بازسازی | ۴۴ |
-| رکوردهای library_files | ۶ |
-| فایل‌های .dat | ۶ |
-| خطاهای اسکن | ۰ |
-| اندازهٔ index.html | ۱۷٬۶۴۴٬۱۹۰ بایت |
+| Files | 17 |
+| JSON files | 9 |
+| Conversations | 5 |
+| Mapping nodes | 49 |
+| Nodes containing a message | 44 |
+| Reconstructed graph edges | 44 |
+| library_files records | 6 |
+| .dat files | 6 |
+| Scan errors | 0 |
+| index.html size | 17,644,190 bytes |
 
-۴۹ node با ۴۴ پیام قابل انتقال برابر نیست. برخی nodeها root sentinel یا stubهای بدون message هستند و نباید به‌صورت پیام جعلی وارد مدل canonical شوند.
+The 49 mapping nodes do not equal 44 importable messages. Some nodes are root sentinels or message-less stubs and must not be inserted as fake canonical messages.
 
-## ۳. فهرست فایل‌های Export واقعی
+## 3. Observed export files
 
-| فایل | نقش مشاهده‌شده | وضعیت نگاشت |
+| File | Observed role | Mapping status |
 |---|---|---|
-| conversations.json | مجموعهٔ اصلی گفتگوها و mapping پیام‌ها | منبع اصلی فعلی |
-| library_files.json | رکوردهای Library، نام، نوع، اندازه و شناسهٔ فایل | association فایل‌ها |
-| conversation_asset_file_names.json | نگاشت نام‌های asset به گفتگو/فایل | نیازمند نمونه‌های بیشتر |
-| export_manifest.json | manifest سطح Export | بررسی completeness و omission |
-| sites/export_manifest.json | manifest مرتبط با sites | معنای دقیق فیلدها نامشخص |
-| user.json | اطلاعات حساب کاربر | حساس؛ کمینه‌سازی شود |
-| user_settings.json | تنظیمات کاربر | حساس و version-dependent |
-| ads.json | داده‌های مرتبط با ads | معنای کامل نامشخص |
-| sectioned_conversations.json | در Export واقعی آرایهٔ خالی | باید در Exportهای دیگر بررسی شود |
-| index.html | viewer محلی Export | parser مستقل و محدود لازم دارد |
-| THIRD_PARTY_NOTICES.txt | اعلان مجوز کتابخانه‌های ثالث | دادهٔ مکالمه نیست |
-| file_*.dat | فایل‌های باینری/asset با شناسهٔ opaque | باید با JSON تطبیق داده شود |
+| conversations.json | Main conversation collection and message mapping | Primary current source |
+| library_files.json | Library records, names, types, sizes, and file identifiers | Asset association source |
+| conversation_asset_file_names.json | Asset-name associations | Requires more samples |
+| export_manifest.json | Export-level manifest | Completeness and omission evidence |
+| sites/export_manifest.json | Sites-related manifest | Exact semantics unresolved |
+| user.json | Account information | Sensitive; minimize retention |
+| user_settings.json | User settings | Sensitive and version-dependent |
+| ads.json | Ads-related data | Exact semantics unresolved |
+| sectioned_conversations.json | Empty array in the inspected export | Test with a non-empty sample |
+| index.html | Local export viewer | Requires bounded structural inspection |
+| THIRD_PARTY_NOTICES.txt | Third-party license notices | Not conversation data |
+| file_*.dat | Opaque binary or asset files | Correlate with JSON and Library records |
 
-نباید فقط وجود conversations.json فرض شود. گزارش‌های جامعه از Exportهای shardشده با نام‌هایی مانند conversations-000.json و conversations-001.json نیز خبر می‌دهند. این موضوع قرارداد رسمی OpenAI نیست و باید به‌صورت قابلیت تشخیص و گزارش پیاده شود.
+Do not assume that every export has only one conversations.json. Community tools have reported sharded exports with names such as conversations-000.json and conversations-001.json. This is not an official OpenAI contract and should be implemented as detection plus reporting, not as an unconditional assumption.
 
-منبع جامعه: [Decoding exported data](https://community.openai.com/t/decoding-exported-data-by-parsing-conversations-json-and-or-chat-html/403144?page=2)
+Community source: [Decoding exported data](https://community.openai.com/t/decoding-exported-data-by-parsing-conversations-json-and-or-chat-html/403144?page=2)
 
-## ۴. ساختار conversations.json
+## 4. conversations.json structure
 
-در Export بررسی‌شده، ریشهٔ فایل یک آرایه از conversation objectهاست:
+In the inspected export, the file root is an array of conversation objects:
 
 ~~~json
 [
@@ -95,60 +95,60 @@ OpenAI در این منابع عمومی، schema پایدار و رسمی بر�
 ]
 ~~~
 
-فیلدهای id و conversation_id هر دو باید پذیرفته شوند. فیلدهای ناشناخته نباید حذف شوند؛ باید در source extension یا raw evidence نگه‌داری شوند.
+Both id and conversation_id should be accepted. Unknown fields must not be discarded; retain them in source extensions or raw evidence.
 
-### فیلدهای سطح conversation
+### Conversation-level fields
 
-| فیلد | معنای محتمل | وضعیت |
+| Field | Likely meaning | Status |
 |---|---|---|
-| id / conversation_id | شناسهٔ گفتگو | تأییدشده |
-| title | عنوان قابل نمایش | تأییدشده |
-| create_time | زمان ایجاد، ظاهراً epoch seconds اعشاری | تأییدشده |
-| update_time | آخرین تغییر | تأییدشده |
-| mapping | گراف nodeهای پیام | تأییدشده |
-| current_node | node مسیر فعال یا فعلی | گزارش‌شده؛ نیازمند آزمایش |
-| default_model_slug | شناسه/slug مدل | در schemaهای قبلی |
-| gizmo_id | GPT یا Project احتمالی | جامعه؛ قرارداد رسمی نیست |
-| is_archived / is_starred | وضعیت گفتگو | نیازمند Export مناسب |
-| metadata | metadata سطح گفتگو | version-dependent |
-| plugin_ids / voice / conversation_origin | قابلیت یا مبدأ گفتگو | در کدهای قبلی مشاهده شده؛ نیازمند تطبیق |
+| id / conversation_id | Conversation identifier | Confirmed |
+| title | Display title | Confirmed |
+| create_time | Creation time, apparently fractional epoch seconds | Confirmed |
+| update_time | Last update time | Confirmed |
+| mapping | Message-node graph | Confirmed |
+| current_node | Current or active path node | Reported; requires controlled testing |
+| default_model_slug | Model identifier/slug | Seen in previous schemas |
+| gizmo_id | Possible custom GPT or Project identifier | Community observation; not official |
+| is_archived / is_starred | Conversation state | Requires a suitable export |
+| metadata | Conversation-level metadata | Version-dependent |
+| plugin_ids / voice / conversation_origin | Capability or origin information | Seen in earlier user code; requires confirmation |
 
-## ۵. mapping و بازسازی گراف
+## 5. Mapping and graph reconstruction
 
-mapping را نباید به‌صورت فهرست خطی خواند. هر کلید معمولاً node id است و مقدار آن می‌تواند parent، children و message داشته باشد.
+mapping must not be read as a flat chronological list. Each key is normally a node identifier, and its value may contain parent, children, and message.
 
-### Rootها
+### Roots
 
-در Export واقعی مقدار client-created-root در parent دیده شد. این مقدار پیام واقعی نیست؛ sentinel ریشه است.
+The real export contained client-created-root in a parent field. This is a graph sentinel, not a real message.
 
-- nodeی که parent آن client-created-root است، از نظر گراف root محسوب می‌شود؛
-- خود sentinel نباید به جدول messages وارد شود؛
-- node بدون message باید به‌عنوان graph evidence نگه‌داری شود؛
-- root stub و first user message ممکن است هر دو در گزارش root ظاهر شوند.
+- A node whose parent is client-created-root is a graph root.
+- The sentinel itself must not be inserted into the messages table.
+- A message-less root node should be retained as graph evidence.
+- A root stub and the first user message may both appear as roots in structural reports.
 
-### Parent و children
+### Parent and children
 
-دو نوع evidence باید جدا شود:
+Two kinds of evidence must be distinguished:
 
-1. children صریح: لینکی که در خود node ثبت شده است.
-2. children بازسازی‌شده: گروه‌بندی همهٔ nodeها بر اساس parent.
+1. Explicit children: a link recorded in the source node.
+2. Reconstructed children: a relationship rebuilt by grouping all nodes by parent.
 
-در بعضی نسل‌ها children حذف یا ناقص شده است؛ بنابراین parent pointer باید منبع اصلی بازسازی باشد. گزارش جامعه نیز همین تفاوت را برای Exportهای جدید گزارش کرده است.
+Some generations may omit or incompletely populate children; parent pointers should therefore be the primary reconstruction source. Community format notes report the same difference for newer exports.
 
-منبع جامعه: [convoviz export-format notes](https://github.com/mohamed-chs/convoviz/blob/main/docs/dev/export-format.md)
+Community source: [convoviz export-format notes](https://github.com/mohamed-chs/convoviz/blob/main/docs/dev/export-format.md)
 
-### Branchها و مسیر فعال
+### Branches and active path
 
-یک conversation می‌تواند چند branch داشته باشد؛ مثلاً پس از regenerate یا edit. دو خروجی باید جدا نگه داشته شوند:
+A conversation can contain multiple branches, for example after regeneration or editing. Retain two outputs:
 
-- گراف کامل: همهٔ پیام‌ها و branchها برای آرشیو؛
-- مسیر فعال: مسیر current_node تا root برای بازسازی نسخهٔ قابل نمایش.
+- Complete graph: all messages and branches for archival and recovery.
+- Active path: the path from current_node back to the root for reconstructing the likely UI-visible version.
 
-مرتب‌سازی صرفاً بر اساس timestamp branchها را از بین می‌برد.
+Sorting only by timestamp destroys branch information.
 
-## ۶. ساختار message
+## 6. Message structure
 
-الگوی مشاهده‌شده:
+Observed message pattern:
 
 ~~~json
 {
@@ -170,131 +170,130 @@ mapping را نباید به‌صورت فهرست خطی خواند. هر کل�
 }
 ~~~
 
-در Export واقعی نقش‌های user و assistant و انواع thoughts و reasoning_recap دیده شدند. وجود این typeها به‌معنای دسترسی به chain-of-thought پنهان نیست؛ فقط یعنی Export رکوردی با این content_type دارد و باید raw آن حفظ شود.
+The real export contained user and assistant roles, as well as thoughts and reasoning_recap content types. Their presence does not imply access to hidden chain-of-thought; it only means that the export contains records with those content types. Preserve the raw records without making stronger claims.
 
-### Role و author
+Role must be read from message.author.role, not from text heuristics. Preserve unknown roles and produce a warning. Converting model to assistant is only acceptable under an explicit policy, and the original value must remain available.
 
-Role باید از message.author.role خوانده شود. نقش ناشناخته باید حفظ و warning شود. تبدیل model به assistant فقط با policy صریح مجاز است و مقدار اصلی نباید حذف شود.
+The inspected export used fractional epoch seconds. Preserve the raw value without rounding and store a derived ISO-8601 representation separately. Do not replace the raw timestamp with a display timezone.
 
-### Timestamp
+Status, recipient, channel, and metadata are important for identifying tool routes, system messages, and tool results. Even when the canonical model has no dedicated column, retain the raw record and metadata in extensions/provenance.
 
-زمان‌ها در Export واقعی عدد اعشاری epoch seconds بودند. مقدار خام باید بدون گرد کردن حفظ و در کنار نمایش ISO-8601 نگه‌داری شود.
+## 7. content and content.parts
 
-### Status، recipient، channel و metadata
+content.parts is not guaranteed to be a homogeneous string array:
 
-این فیلدها برای تشخیص tool route، پیام‌های سیستمی و نتایج ابزار مهم‌اند. حتی اگر مدل canonical ستون مستقل نداشته باشد، raw record و metadata باید در extension/provenance بمانند.
-
-## ۷. content و content.parts
-
-content.parts آرایهٔ همگن تضمین‌شده نیست:
-
-| نوع | نمونه | نگاشت پیشنهادی |
+| Type | Example | Recommended mapping |
 |---|---|---|
-| text | رشته | ContentPart(kind=text) |
-| multimodal_text | ترکیب رشته و object | چند ContentPart مستقل |
-| image_asset_pointer | object با pointer و MIME | image + asset metadata |
-| asset_pointer | pointer به فایل | file یا unknown تا MIME مشخص شود |
-| thoughts | ساختار غیرمتنی | unknown با raw preservation |
-| reasoning_recap | ساختار خلاصه/استدلال | unknown با raw preservation |
-| code-like object | زبان و متن | code در صورت evidence |
-| link-like object | URL یا reference | link در صورت evidence |
+| text | String | ContentPart(kind=text) |
+| multimodal_text | Mixed strings and objects | Multiple independent content parts |
+| image_asset_pointer | Object with pointer and MIME | image plus asset metadata |
+| asset_pointer | File pointer | file or unknown until MIME is known |
+| thoughts | Non-text structure | unknown with raw preservation |
+| reasoning_recap | Summary/reasoning structure | unknown with raw preservation |
+| Code-like object | Language and text | code when evidence is sufficient |
+| Link-like object | URL or reference | link when evidence is sufficient |
 
-متن و asset در یک message نباید با concatenate ساده به یک string تبدیل شوند. ترتیب partها، نوع اصلی، pointer، MIME و raw object باید حفظ شود.
+Text and assets in the same message must not be flattened into one string. Preserve part order, original type, pointer, MIME, and the raw object.
 
-## ۸. attachment، Library و .dat
+## 8. Attachments, Library, and .dat files
 
-در Export واقعی یک pointer مانند نمونهٔ زیر دیده شد:
+The real export contained a pointer similar to:
 
 ~~~text
 sediment://file_000000003f608211aa20c0f0d49bd6ef
 ~~~
 
-همان شناسه با یک فایل فیزیکی .dat و یک رکورد library_files.json قابل تطبیق بود. در عین حال، همهٔ فایل‌های .dat الزاماً به‌صورت مستقیم به یک message وصل نشدند.
+The identifier could be correlated with a physical .dat file and a library_files.json record. However, not every .dat file was directly linked to a message.
 
-سطح اطمینان association:
+Association confidence should be explicit:
 
-- Confirmed-in-message: pointer داخل content.parts است.
-- Confirmed-name-match: شناسه/نام Library با فایل فیزیکی همخوان است.
-- Heuristic-size-match: فقط اندازه یا نشانهٔ ضعیف مشترک است.
+- Confirmed-in-message: the pointer appears inside content.parts.
+- Confirmed-name-match: the Library identifier/name matches a physical file.
+- Heuristic-size-match: only size or another weak signal matches.
 
-نبودن ارتباط مستقیم به‌معنای بلااستفاده بودن فایل نیست. بحثی در OpenAI Developer Community مواردی از رکوردهای Library را گزارش کرده که در JSON بودند اما فایل متناظر در ZIP نبود. این تأیید رسمی رفتار عمومی نیست، اما دلیل کافی برای ثبت missing reference و مقایسهٔ چند Export است.
+A missing direct association does not mean that a file is unused. A discussion in the OpenAI Developer Community reported Library records present in JSON while corresponding physical files were absent from the ZIP. This is not confirmation of universal official behavior, but it is sufficient reason to record missing references and compare multiple exports.
 
-منبع جامعه: [Missing Library Files After ChatGPT Data Export](https://community.openai.com/t/missing-library-files-after-chatgpt-data-export/1392791)
+Community source: [Missing Library Files After ChatGPT Data Export](https://community.openai.com/t/missing-library-files-after-chatgpt-data-export/1392791)
 
-## ۹. index.html و chat.html
+## 9. index.html and chat.html
 
-OpenAI index.html را viewer رسمی Export معرفی می‌کند و Exportهای قدیمی‌تر ممکن است chat.html داشته باشند. بنابراین این فایل مهم است، اما الزاماً منبع canonical خام نیست.
+OpenAI identifies index.html as the export viewer and notes that older exports may contain chat.html. These files are important, but they are not automatically the canonical raw message source.
 
-در Export واقعی:
+In the real export:
 
-- عنوان Your Privacy Export بود؛
-- عنصر root با id برابر root دیده شد؛
-- فایل حدود ۱۷٫۶ MB بود؛
-- JavaScript/React بخش بزرگی از فایل را تشکیل می‌داد؛
-- اسکن Regex روی متن خام false positive ایجاد می‌کرد؛
-- شمارش واژه‌های conversation یا message قابل تبدیل مستقیم به تعداد پیام نیست.
+- The title was Your Privacy Export.
+- An element with id="root" was observed.
+- The file was approximately 17 MB.
+- Large JavaScript/React content occupied a substantial part of the file.
+- Regex scanning over raw text produced false positives.
+- Counts of words such as conversation or message cannot be treated as message counts.
 
-روش صحیح:
+Recommended method:
 
-1. HTML را ابتدا به‌عنوان viewer محلی و resource loader بررسی کنید.
-2. script، style، asset و embedded data را جداگانه ثبت کنید.
-3. اگر JSON یا state تعبیه‌شده پیدا شد، محل دقیق و confidence را ثبت کنید.
-4. از Regex برای شمارش خام پیام استفاده نکنید.
-5. اختلاف HTML و conversations.json را به‌صورت discrepancy report نگه دارید.
+1. Treat HTML first as a local viewer and resource loader.
+2. Record scripts, styles, assets, and embedded data separately.
+3. If embedded JSON or application state is found, record its exact location and confidence.
+4. Do not use raw Regex counts as message counts.
+5. Preserve discrepancies between HTML and conversations.json in a discrepancy report.
 
-## ۱۰. Manifest و داده‌های کاربر
+## 10. Manifests and user data
 
-Manifestها برای پاسخ به این پرسش‌ها مهم‌اند:
+Manifest files help answer:
 
-- چه فایل‌هایی در Export قرار گرفته‌اند؟
-- آیا omission یا redaction ثبت شده است؟
-- نسخه یا زمان درخواست چیست؟
-- آیا corpus ناقص اعلام شده است؟
-- آیا فایل‌ها از چند بخش یا سرویس آمده‌اند؟
+- Which files were included in the export?
+- Were omissions or redactions recorded?
+- What version or request time is present?
+- Was an incomplete corpus declared?
+- Did the data come from multiple parts or services?
 
-user.json و user_settings.json حساس‌اند. در ChatBus بهتر است email، birth data و شناسه‌های شخصی در گزارش AI redact شوند و فقط فیلدهای لازم برای mapping ذخیره شوند.
+user.json and user_settings.json are sensitive. In ChatBus:
 
-## ۱۱. ابهام‌ها و نمونهٔ لازم
+- redact email, birth data, and personal identifiers from AI-facing reports;
+- retain only fields needed for mapping;
+- keep raw data outside a public archive under an explicit retention policy;
+- use hashes and filenames for integrity where values are not needed.
 
-| ابهام | نمونه یا سناریوی لازم |
+## 11. Unresolved questions and required samples
+
+| Question | Required sample or scenario |
 |---|---|
-| current_node دقیقاً مسیر UI است یا آخرین node؟ | گفتگو با regenerate و branchهای متعدد |
-| آیا children در نسل جدید حذف شده؟ | دو Export از یک گفتگو در تاریخ‌های متفاوت |
-| تفاوت node id و message id چیست؟ | conversation با idهای متفاوت برای node و message |
-| معنی gizmo_id چیست؟ | یک چت عادی، یک GPT و یک Project |
-| completeness فایل‌های Library چقدر است؟ | Export Settings و Privacy Portal از یک حساب |
-| انواع pointer چیست؟ | upload تصویر، PDF، فایل متنی و DALL·E |
-| thoughts و reasoning_recap چه معنایی دارند؟ | گفتگو با قابلیت/مدلی که این typeها را تولید کند |
-| tool routing چگونه ذخیره می‌شود؟ | web، code interpreter، file search و connector |
-| voice چگونه به transcript/audio وصل می‌شود؟ | Advanced Voice با چند segment |
-| chat.html و index.html چه تفاوتی دارند؟ | یک Export قدیمی و یک Export جدید |
-| آیا conversations shard می‌شود؟ | Export دارای conversations-000.json و shardهای دیگر |
-| Project metadata کجا ذخیره می‌شود؟ | حسابی با چند Project و فایل Project |
-| deleted، archived و temporary چه تفاوتی در Export دارند؟ | مقایسهٔ چهار وضعیت گفتگو |
-| نقش sectioned/group/ads/sites چیست؟ | Exportی که این فایل‌ها non-empty باشند |
+| Is current_node the UI path or simply the last node? | A conversation with regeneration and multiple branches |
+| Are children omitted in newer generations? | Two exports of the same conversation at different dates |
+| How do node IDs and message IDs differ? | A conversation where node and message identifiers differ |
+| What does gizmo_id identify? | One normal chat, one custom GPT, and one Project |
+| How complete are Library assets? | Settings export and Privacy Portal export from the same account |
+| Which pointer formats exist? | User image, PDF, text file, and generated image |
+| What do thoughts and reasoning_recap represent? | A conversation using a feature/model that emits these types |
+| How are tool routes represented? | Web, code interpreter, file search, and connector usage |
+| How are voice data and transcripts related? | Advanced Voice with multiple audio segments |
+| How do chat.html and index.html differ? | One old-format and one current-format export |
+| Can conversations be sharded? | An export containing numbered conversation shards |
+| Where is Project metadata stored? | An account with multiple Projects and Project files |
+| How do deleted, archived, and temporary chats differ? | A controlled comparison of all four states |
+| What are the roles of sectioned, group, ads, and sites datasets? | An export in which those files are non-empty |
 
-## ۱۲. ماتریس تست پیشنهادی
+## 12. Recommended test matrix
 
-برای Mapper production-grade حداقل این سناریوها لازم است:
+A production-grade Mapper should be tested against:
 
-1. Small text-only: یک user و یک assistant.
-2. Branching: regenerate، edit و چند leaf.
-3. Multimodal: متن، تصویر، PDF و فایل ناشناخته.
-4. Tool-heavy: web، code interpreter و file search.
-5. Project/GPT: گفتگو در Project و custom GPT.
-6. Voice: transcript و audio segment.
-7. Old format: Export دارای chat.html.
-8. Current format: Export دارای viewer جدید و manifest.
-9. Large/sharded: Export چندبخشی.
-10. Missing assets: pointer موجود ولی فایل غایب.
-11. Privacy Portal comparison: همان حساب از دو مسیر Export.
-12. Workspace variation: personal، Edu مجاز و managed workspace در صورت دسترسی.
+1. Small text-only conversation: one user and one assistant message.
+2. Branching conversation: regeneration, editing, and multiple leaves.
+3. Multimodal conversation: text, image, PDF, and an unknown file.
+4. Tool-heavy conversation: web, code interpreter, and file search.
+5. Project/GPT conversation: a Project chat and a custom GPT chat.
+6. Voice conversation: transcript plus audio segments.
+7. Old format: export containing chat.html.
+8. Current format: export containing the new viewer and manifests.
+9. Large/sharded export: multiple conversation files.
+10. Missing assets: pointer exists but physical file is absent.
+11. Privacy Portal comparison: the same account exported through both routes.
+12. Workspace variation: personal, eligible Edu, and managed workspace where available.
 
-برای هر سناریو باید count، hash، تعداد conversation/node/message/asset، root/leaf/orphan، role/content type، missing id، warning، discrepancy و نتیجهٔ validate ثبت شود.
+For every scenario, record ZIP and JSON hashes, filenames and sizes, conversation/node/message/asset counts, root/leaf/orphan/unresolved-parent counts, roles and content types, missing identifiers, viewer/JSON discrepancies, warnings, errors, import results, validation, duplicate re-import, and re-export results.
 
-## ۱۳. نمونهٔ sanitized موردنیاز
+## 13. Required sanitized sample
 
-لازم نیست کل محتوای خصوصی ارسال شود. بستهٔ مناسب:
+A useful sanitized sample is:
 
 ~~~text
 sample-export/
@@ -303,28 +302,28 @@ sample-export/
   conversation_asset_file_names.json
   export_manifest.json
   sites/export_manifest.json
-  index.html یا chat.html
-  چند asset کوچک با همان شناسه‌ها
+  index.html or chat.html
+  several small assets using the same identifiers
   sample-inventory.csv
 ~~~
 
-در sanitization:
+During sanitization:
 
-- متن، email، نام، URL خصوصی و token جایگزین شوند؛
-- کلیدها، نوع‌ها، parent/children، تعداد parts و MIME حفظ شوند؛
-- شناسه‌ها deterministic ولی ناشناس شوند؛
-- حداقل یک pointer موجود و یک pointer مفقود حفظ شود؛
-- برای مقایسهٔ دو Export، شناسه‌های ساختاری یکسان بمانند.
+- replace text, email addresses, names, private URLs, and tokens;
+- preserve keys, types, parent/children, part counts, and MIME types;
+- replace identifiers deterministically so associations remain testable;
+- preserve at least one present pointer and one missing pointer;
+- keep structural identifiers consistent across two exports intended for comparison.
 
-## ۱۴. روش مکاتبه با OpenAI و جامعه
+## 14. Contacting OpenAI and the developer community
 
-### Support رسمی
+### Official Support
 
-برای missing file، ناقص بودن Export یا پرسش schema، از chat bubble پایین help.openai.com استفاده کنید. شرح مسئله، مراحل تکرار، timestamp با timezone، plan/workspace، countها، hashها و sample redacted را ارائه کنید. رمز عبور و one-time code را ارسال نکنید.
+For missing files, incomplete exports, or schema questions, use the chat bubble on help.openai.com. Include a clear description, reproduction steps, timestamps with timezone, plan/workspace, counts, hashes, and a redacted sample. Never send passwords or one-time codes.
 
-منبع رسمی: [How can I contact support?](https://help.openai.com/en/articles/6614161-how-can-i-contact-support)
+Official source: [How can I contact support?](https://help.openai.com/en/articles/6614161-how-can-i-contact-support)
 
-قالب پیشنهادی:
+Suggested message:
 
 ~~~text
 Subject: ChatGPT data export completeness / schema question
@@ -340,7 +339,7 @@ Observed issue:
 - library_files count:
 - physical asset count:
 - missing references:
-- whether data is still visible in ChatGPT/Codex:
+- whether the data is still visible in ChatGPT/Codex:
 
 Questions:
 1. Is this omission expected?
@@ -351,38 +350,40 @@ Questions:
 
 ### OpenAI Developer Community
 
-برای بحث عمومی به community.openai.com بروید و از دستهٔ ChatGPT، Bugs یا Feature requests استفاده کنید. دادهٔ خصوصی را منتشر نکنید؛ فقط count، hash، field name، نمونهٔ synthetic و case number را به اشتراک بگذارید.
+For a public technical discussion, use [community.openai.com](https://community.openai.com/) under an appropriate ChatGPT, Bugs, or Feature Requests category. Do not publish private data. Share only counts, hashes, field names, synthetic samples, and a Support case number where appropriate.
 
-بحث‌های مفید:
+Useful discussions:
 
 - [Decoding exported data](https://community.openai.com/t/decoding-exported-data-by-parsing-conversations-json-and-or-chat-html/403144?page=2)
 - [Missing Library Files](https://community.openai.com/t/missing-library-files-after-chatgpt-data-export/1392791)
 - [Exporting by Projects](https://community.openai.com/t/exporting-chatgpt-history-can-you-please-add-exporting-by-projects-option/1387508)
 
-این بحث‌ها evidence جامعه‌اند، نه قرارداد رسمی OpenAI.
+These discussions are community evidence, not an official OpenAI schema contract.
 
-### GitHub و پروژه‌های community
+### GitHub and community projects
 
-برای مقایسهٔ parserها و تغییرات version-to-version:
+For parser comparisons and format-change tracking:
 
 - [chatgpt-conversation-export format notes](https://github.com/ThierryAbalea/chatgpt-conversation-export/blob/main/docs/format.md)
 - [convoviz export-format notes](https://github.com/mohamed-chs/convoviz/blob/main/docs/dev/export-format.md)
 - [chatgpt-export-reader](https://github.com/marelucent/chatgpt-export-reader/blob/main/convert.py)
 
-## ۱۵. تصمیم معماری ChatBus
+These sources are useful for discovering version differences, but must be compared with real exports and official sources.
 
-Mapper باید چهار لایه را جدا نگه دارد:
+## 15. ChatBus architecture decision
 
-1. Raw evidence: رکورد خام، مسیر source و hash.
-2. Structural graph: node، parent، child، root sentinel، current node و branch.
-3. Canonical message: role، زمان، content parts و parent canonical id.
-4. Loss report: warning، unknown field، missing asset، unresolved parent و heuristic association.
+The Mapper should keep four layers separate:
 
-هیچ parser نباید صرفاً با مرتب‌سازی زمانی branchها را حذف کند. هیچ فایل .dat نباید به‌دلیل نام ناشناخته حذف یا بلااستفاده فرض شود. هیچ index.html نباید با Regex ساده به فهرست پیام تبدیل شود. هیچ فیلد ناشناخته‌ای نباید بدون raw evidence دور انداخته شود.
+1. Raw evidence: original record, source path, and hash.
+2. Structural graph: node, parent, child, root sentinel, current node, and branch.
+3. Canonical message: role, timestamp, content parts, and canonical parent ID.
+4. Loss report: warning, unknown field, missing asset, unresolved parent, and heuristic association.
 
-## ۱۶. جمع‌بندی
+No parser should destroy branches by sorting only by time. No .dat file should be deleted or declared unused merely because its name is opaque. No index.html should be converted into a message list with simple Regex. No unknown field should be discarded without raw evidence.
 
-در Export واقعی، conversations.json بهترین منبع ساختاری conversation و message graph است؛ index.html viewer و منبع کمکی برای نمایش/مقایسه است؛ library_files.json و فایل‌های .dat برای association فایل‌ها ضروری‌اند؛ manifestها برای completeness مهم‌اند؛ و user/settings حساس و version-dependent هستند.
+## 16. Final conclusion
 
-Export یک API contract عمومی و versioned با schema کامل نیست. هدف درست، parserی است که evidence-driven، مقاوم در برابر تغییر schema، loss-aware و قابل اعتبارسنجی باشد و برای هر Export جدید regression report تولید کند.
+For the real export inspected here, conversations.json is the strongest structural source for conversations and message graphs. index.html is a viewer and a secondary source for display/comparison. library_files.json and .dat files are essential for asset association. Manifests are important for completeness and omission analysis. User and settings files are sensitive and version-dependent.
+
+The export is not a fully documented, public, versioned API contract. The correct goal is an evidence-driven, schema-tolerant, loss-aware parser that preserves raw data, reports uncertainty, measures completeness, and produces a regression report for every new export.
 
