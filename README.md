@@ -74,6 +74,7 @@ The `rellune_importer` package implements the import/normalization boundary desc
 `docs/architecture/Import-Export-Architecture.md`:
 
 - `ChatGPTAdapter` and `GrokAdapter` keep provider parsing separate from the canonical model.
+- `VirtualProviderAdapter` provides a provider-neutral reference target for development and regression tests.
 - `ImportPipeline` computes an input fingerprint, assigns an import run identity, processes records incrementally, and returns actionable summaries.
 - Source identifiers, source records, unknown roles/content, and mapping warnings are preserved as provenance/extensions rather than silently discarded.
 - Conversation-level duplicate detection makes re-importing the same provider archive safe.

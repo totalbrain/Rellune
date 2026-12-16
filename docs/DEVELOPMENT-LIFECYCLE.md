@@ -4,10 +4,10 @@
 
 | Branch | Purpose | Stability |
 |---|---|---|
-| `main` | Published alpha/validated releases; stable only after the MVP gate | Alpha until validated |
-| `develop` | Integration branch for the next release | Development |
-| `alpha` | Early experimental preview from `develop` | Unstable |
-| `beta` | Feature-frozen candidate after real-export validation | Candidate |
+| `main` | Published docs, release metadata, and explicitly approved snapshots; no unfinished provider code | Alpha until validated |
+| `develop` | Active provider-neutral implementation, adapters, tests, and fixtures | Development |
+| `alpha` | ChatGPT provider completion and sanitized real-export validation from `develop` | Unstable validation |
+| `beta` | Feature-frozen ChatGPT candidate after its Alpha gate | Candidate |
 
 Short-lived work branches use `feature/`, `fix/`, `docs/`, `test/`, or
 `chore/` prefixes and merge through pull requests. Direct pushes to `main`,
@@ -29,12 +29,13 @@ must be called out separately.
 
 ## Release flow
 
-1. Merge completed work into `develop`.
-2. Cut `alpha` for exploratory validation.
-3. Freeze features and merge the release candidate into `beta`.
-4. Run the full release checklist and backup/restore checks.
-5. Merge `beta` into `main`, update `CHANGELOG.md`, and tag `vX.Y.Z`.
-6. GitHub Actions builds the package and publishes a GitHub Release artifact.
+1. Develop provider-neutral code and tests on `develop`.
+2. Promote the reviewed ChatGPT implementation to `alpha`.
+3. Complete the ChatGPT Alpha checklist with sanitized local exports.
+4. Freeze the accepted ChatGPT candidate in `beta`.
+5. Run the full release checklist and backup/restore checks.
+6. Promote only approved release content to `main`, update `CHANGELOG.md`, and tag `vX.Y.Z`.
+7. GitHub Actions builds the package and publishes a GitHub Release artifact.
 
 ## Definition of done
 
