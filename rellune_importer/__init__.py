@@ -6,6 +6,7 @@ from .persistence import SQLiteRepository
 from .search import SearchHit, SearchService
 from .organization import OrganizationService
 from .exporting import export_archive, export_json
+from .adapters import Adapter, ChatGPTAdapter, GrokAdapter, VirtualProviderAdapter
 
-__all__ = ["Archive", "ImportPipeline", "ImportSummary", "SQLiteRepository", "SearchHit", "SearchService", "OrganizationService", "export_archive", "export_json"]
+__all__ = ["Adapter", "ChatGPTAdapter", "GrokAdapter", "VirtualProviderAdapter", "Archive", "ImportPipeline", "ImportSummary", "SQLiteRepository", "SearchHit", "SearchService", "OrganizationService", "export_archive", "export_json"]
 

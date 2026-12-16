@@ -253,6 +253,37 @@ class ChatGPTAdapter(Adapter):
             yield Conversation(local_id, "local-account", self.provider, record.get("title"), source_id, record.get("create_time") or record.get("created_at"), record.get("update_time") or record.get("updated_at"), messages, extensions=conversation_extensions, provenance_id=provenance.source_record), provenance
 
 
+class VirtualProviderAdapter(Adapter):
+    """Provider-neutral reference adapter for development and regression tests.
+
+    The virtual provider deliberately reuses the current ChatGPT parser as its
+    input fixture language, then emits canonical records under an independent
+    provider identity. This keeps pipeline, persistence, search, export, and
+    recovery development independent from a live provider contract while the
+    ChatGPT adapter continues to evolve separately.
+    """
+
+    provider = "virtual"
+    version = "0.1-virtual"
+
+    def __init__(self, source_adapter: Adapter | None = None):
+        self.source_adapter = source_adapter or ChatGPTAdapter()
+
+    def parse(self, document: Any, *, run_id: str, fingerprint: str) -> Iterator[tuple[Conversation, Provenance]]:
+        for conversation, provenance in self.source_adapter.parse(
+            document, run_id=run_id, fingerprint=fingerprint
+        ):
+            conversation.provider = self.provider
+            conversation.extensions.setdefault("virtual_provider", {})
+            conversation.extensions["virtual_provider"].update({
+                "source_provider": self.source_adapter.provider,
+                "source_adapter_version": self.source_adapter.version,
+                "contract": "provider-neutral-reference-v1",
+            })
+            provenance.provider = self.provider
+            yield conversation, provenance
+
+
 class GrokAdapter(Adapter):
     provider = "grok"
 

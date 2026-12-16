@@ -1,9 +1,33 @@
 import unittest
 
-from rellune_importer import ImportPipeline
+from rellune_importer import ImportPipeline, VirtualProviderAdapter
 
 
 class ImportPipelineTests(unittest.TestCase):
+    def test_virtual_provider_isolated_from_chatgpt_provider_identity(self):
+        document = [{
+            "id": "virtual-chat-1",
+            "title": "Reference fixture",
+            "mapping": {
+                "root": {"message": None},
+                "u": {"parent": "root", "message": {
+                    "id": "virtual-m-1", "author": {"role": "user"},
+                    "content": {"parts": ["reference content"]},
+                }},
+            },
+        }]
+
+        pipeline = ImportPipeline(adapters=[VirtualProviderAdapter()])
+        summary = pipeline.import_document("virtual", document)
+
+        self.assertEqual(summary.status, "completed")
+        self.assertEqual(summary.provider, "virtual")
+        conversation = pipeline.archive.conversations[0]
+        self.assertEqual(conversation.provider, "virtual")
+        self.assertEqual(conversation.extensions["virtual_provider"]["source_provider"], "chatgpt")
+        self.assertEqual(pipeline.archive.provenance[0].provider, "virtual")
+        self.assertEqual(pipeline.validate(), [])
+
     def test_chatgpt_mapping_is_normalized_and_preserves_unknown_role(self):
         document = [{
             "id": "chat-1",

@@ -23,8 +23,8 @@ def _read_provider_input(provider: str, input_path: str) -> Any:
     path = Path(input_path)
     if not path.is_dir():
         return _read_json(input_path)
-    if provider != "chatgpt":
-        raise ValueError("directory imports are currently supported only for chatgpt")
+    if provider not in {"chatgpt", "virtual"}:
+        raise ValueError("directory imports are currently supported only for chatgpt and virtual")
 
     conversations_path = path / "conversations.json"
     if not conversations_path.is_file():
@@ -55,7 +55,7 @@ def build_parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
 
     import_command = commands.add_parser("import", help="Import a provider export")
-    import_command.add_argument("provider", choices=("chatgpt", "grok"))
+    import_command.add_argument("provider", choices=("virtual", "chatgpt", "grok"))
     import_command.add_argument("input", help="JSON export file or ChatGPT export directory")
 
     search_command = commands.add_parser("search", help="Search active canonical records")
