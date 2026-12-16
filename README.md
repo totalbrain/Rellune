@@ -38,6 +38,7 @@ docs/
     ADR-*.md
   development/
     MVP-Roadmap.md
+    PROJECT-STATUS.md
     Stage-5-Technology-and-Runtime-Architecture.md
     Stage-6-Development-Plan.md
 ```
