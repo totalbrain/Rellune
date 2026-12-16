@@ -46,6 +46,57 @@ class ImportPipelineTests(unittest.TestCase):
         self.assertTrue(summary.failures)
         self.assertEqual(len(pipeline.archive.conversations), 0)
 
+    def test_chatgpt_graph_and_multimodal_parts_are_preserved(self):
+        document = [{
+            "conversation_id": "chat-graph",
+            "title": "Graph fixture",
+            "mapping": {
+                "root": {"message": None},
+                "u": {
+                    "parent": "client-created-root",
+                    "children": ["a", "b"],
+                    "message": {
+                        "id": "m-u",
+                        "parent": "client-created-root",
+                        "author": {"role": "user"},
+                        "content": {"content_type": "multimodal_text", "parts": [
+                            "look at this",
+                            {"content_type": "image_asset_pointer", "asset_pointer": "sediment://file-1", "mime_type": "image/png"},
+                        ]},
+                    },
+                },
+                "a": {"parent": "u", "message": {
+                    "id": "m-a", "author": {"role": "assistant"},
+                    "content": {"content_type": "text", "parts": ["first branch"]},
+                }},
+                "b": {"parent": "u", "message": {
+                    "id": "m-b", "author": {"role": "assistant"},
+                    "content": {"content_type": "text", "parts": ["second branch"]},
+                }},
+            },
+        }]
+
+        pipeline = ImportPipeline()
+        summary = pipeline.import_document("chatgpt", document)
+
+        self.assertEqual(summary.status, "completed")
+        conversation = pipeline.archive.conversations[0]
+        self.assertEqual(len(conversation.messages), 3)
+        user = next(message for message in conversation.messages if message.source_id == "m-u")
+        first = next(message for message in conversation.messages if message.source_id == "m-a")
+        second = next(message for message in conversation.messages if message.source_id == "m-b")
+        self.assertIsNone(user.parent_message_id)
+        self.assertEqual(first.parent_message_id, user.local_id)
+        self.assertEqual(second.parent_message_id, user.local_id)
+        self.assertEqual([part.kind for part in user.content], ["text", "image"])
+        self.assertEqual(user.content[1].source_metadata["asset_pointer"], "sediment://file-1")
+        graph = conversation.extensions["chatgpt"]["mapping_graph"]
+        self.assertEqual(len(graph), 4)
+        user_node = next(node for node in graph if node["node_id"] == "u")
+        self.assertEqual(user_node["root_sentinel"], "client-created-root")
+        self.assertEqual(user_node["inferred_children"], ["a", "b"])
+        self.assertEqual(pipeline.validate(), [])
+
 
 if __name__ == "__main__":
     unittest.main()

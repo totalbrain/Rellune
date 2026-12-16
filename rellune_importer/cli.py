@@ -18,6 +18,33 @@ def _read_json(path: str) -> Any:
         return json.load(handle)
 
 
+def _read_provider_input(provider: str, input_path: str) -> Any:
+    """Read either a provider JSON file or a ChatGPT export directory."""
+    path = Path(input_path)
+    if not path.is_dir():
+        return _read_json(input_path)
+    if provider != "chatgpt":
+        raise ValueError("directory imports are currently supported only for chatgpt")
+
+    conversations_path = path / "conversations.json"
+    if not conversations_path.is_file():
+        raise ValueError(f"ChatGPT export directory is missing {conversations_path.name}")
+    document: dict[str, Any] = {"conversations": _read_json(str(conversations_path))}
+    optional_files = {
+        "library_files.json": "library_files",
+        "export_manifest.json": "export_manifest",
+        "conversation_asset_file_names.json": "conversation_asset_file_names",
+    }
+    for filename, key in optional_files.items():
+        candidate = path / filename
+        if candidate.is_file():
+            document[key] = _read_json(str(candidate))
+    nested_manifest = path / "sites" / "export_manifest.json"
+    if nested_manifest.is_file():
+        document["sites_export_manifest"] = _read_json(str(nested_manifest))
+    return document
+
+
 def _repository(args: argparse.Namespace) -> SQLiteRepository:
     return SQLiteRepository(args.database)
 
@@ -29,7 +56,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     import_command = commands.add_parser("import", help="Import a provider export")
     import_command.add_argument("provider", choices=("chatgpt", "grok"))
-    import_command.add_argument("input", help="JSON export path")
+    import_command.add_argument("input", help="JSON export file or ChatGPT export directory")
 
     search_command = commands.add_parser("search", help="Search active canonical records")
     search_command.add_argument("query")
@@ -74,7 +101,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "import":
             summary = ImportPipeline(repository=repository).import_document(
-                args.provider, _read_json(args.input), input_name=args.input
+                args.provider, _read_provider_input(args.provider, args.input), input_name=args.input
             )
             print(json.dumps(asdict(summary), ensure_ascii=False, sort_keys=True))
             return 0 if summary.status == "completed" else 1

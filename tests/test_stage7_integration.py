@@ -57,6 +57,36 @@ class Stage7IntegrationTests(unittest.TestCase):
             self.assertEqual(repository.count_conversations(), 2)
             repository.close()
 
+    def test_cli_imports_chatgpt_export_directory_with_optional_datasets(self):
+        conversations = [{
+            "conversation_id": "chat-directory",
+            "title": "Directory export",
+            "mapping": {
+                "root": {"message": None},
+                "u": {"parent": "client-created-root", "message": {
+                    "id": "m-u", "author": {"role": "user"},
+                    "content": {"content_type": "text", "parts": ["hello"]},
+                }},
+            },
+        }]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "export"
+            root.mkdir()
+            (root / "conversations.json").write_text(json.dumps(conversations), encoding="utf-8")
+            (root / "library_files.json").write_text(json.dumps([{"file_id": "file-1", "file_name": "x.png"}]), encoding="utf-8")
+            database = Path(directory) / "archive.sqlite3"
+
+            output = StringIO()
+            with redirect_stdout(output):
+                self.assertEqual(main(["--database", str(database), "import", "chatgpt", str(root)]), 0)
+            summary = json.loads(output.getvalue())
+            self.assertEqual(summary["conversations_imported"], 1)
+
+            repository = SQLiteRepository(database)
+            conversation = repository.load_archive().conversations[0]
+            self.assertEqual(conversation.extensions["export_datasets"]["library_files"][0]["file_id"], "file-1")
+            repository.close()
+
 
 if __name__ == "__main__":
     unittest.main()
