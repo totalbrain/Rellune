@@ -10,6 +10,29 @@ from rellune_importer.persistence import SQLiteRepository
 
 
 class Stage7IntegrationTests(unittest.TestCase):
+    def test_cli_imports_virtual_chatgpt_shaped_directory_fixture(self):
+        fixture = Path(__file__).parent / "fixtures" / "virtual_chatgpt_export"
+        with tempfile.TemporaryDirectory() as directory:
+            database = Path(directory) / "virtual.sqlite3"
+            output = StringIO()
+            with redirect_stdout(output):
+                self.assertEqual(main(["--database", str(database), "import", "virtual", str(fixture)]), 0)
+
+            summary = json.loads(output.getvalue())
+            self.assertEqual(summary["provider"], "virtual")
+            self.assertEqual(summary["conversations_imported"], 2)
+            self.assertTrue(summary["warnings"])
+
+            repository = SQLiteRepository(database)
+            archive = repository.load_archive()
+            self.assertEqual({conversation.provider for conversation in archive.conversations}, {"virtual"})
+            self.assertIn("export_datasets", archive.conversations[0].extensions)
+            self.assertEqual(
+                archive.conversations[0].extensions["export_datasets"]["library_files"][0]["file_id"],
+                "virtual-file-001",
+            )
+            repository.close()
+
     def test_cli_imports_both_synthetic_providers_and_rebuilds_search(self):
         chatgpt = [{
             "id": "chat-stage7",
