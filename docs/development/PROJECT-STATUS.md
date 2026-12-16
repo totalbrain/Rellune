@@ -19,10 +19,12 @@ sanitized ChatGPT and Grok exports passing the real-export gate in
 | Local importer, SQLite persistence, search, browse, export, backup/restore, migration, retention | Complete for the alpha preview | Stage 7 implementation and release checklist |
 | Synthetic integration coverage | Complete for the current preview | 15 local tests pass |
 | ChatGPT export forensics and mapping | In progress / improved | `e8d573a`, `fa6535d` |
+| Provider-neutral virtual adapter | Complete for development baseline | `6494092`, ADR-008 |
 | CI across supported Python versions | Passing | CI runs for `fa6535d` are successful |
 | Branch synchronization | Complete | `main`, `develop`, `alpha`, and `beta` point to `fa6535d` |
 | Public project governance | Complete | RellunePrj, milestones, labels, views, wiki and issue templates |
 | Real sanitized ChatGPT validation | Open | Issue #13 |
+| ChatGPT Alpha validation matrix | In progress, P0 | Issue #15 |
 | Real sanitized Grok validation | Open | Issue #13 |
 | Large-archive benchmark thresholds | In progress | Issue #11 |
 
@@ -33,15 +35,19 @@ sanitized ChatGPT and Grok exports passing the real-export gate in
   `totalbrain`.
 - Issue #13, the MVP readiness gate, is `In Progress`, `P0`, assigned to
   `totalbrain`, and tracked under Stage 7.1.
+- Issue #14, the provider-neutral virtual adapter, is complete and marked
+  `Done` on the public Project.
+- Issue #15 is the active ChatGPT Alpha validation matrix. It must pass before
+  ChatGPT code is considered for Beta.
 - Stage 8, 9, and 10 issues remain planned work and are assigned to their
   corresponding milestones; they must not be treated as completed MVP work.
 
 ## Release position
 
-The latest published package release is `v0.1.5`. The current `main` branch
-contains later ChatGPT mapping/documentation commits and is the synchronized
-development baseline for the four operational branches. No stable MVP release
-has been declared.
+The latest published package release is `v0.1.5`. New provider implementation
+code is developed on `develop` and validated on `alpha`; `main` and `beta`
+receive synchronized documentation and approved release content. No stable
+MVP release has been declared.
 
 ## Next acceptance gate
 
