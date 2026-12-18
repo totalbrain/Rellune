@@ -10,8 +10,8 @@ from rellune_importer.persistence import SQLiteRepository
 
 
 class Stage7IntegrationTests(unittest.TestCase):
-    def test_cli_imports_virtual_chatgpt_shaped_directory_fixture(self):
-        fixture = Path(__file__).parent / "fixtures" / "virtual_chatgpt_export"
+    def test_cli_imports_provider_neutral_directory_fixture(self):
+        fixture = Path(__file__).parent / "fixtures" / "virtual_export_fixture"
         with tempfile.TemporaryDirectory() as directory:
             database = Path(directory) / "virtual.sqlite3"
             output = StringIO()

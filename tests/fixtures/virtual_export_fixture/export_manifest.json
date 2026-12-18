@@ -1,5 +1,5 @@
 {
-  "fixture_name": "virtual_chatgpt_export",
+  "fixture_name": "virtual_export_fixture",
   "fixture_version": "1.0",
   "source": "synthetic",
   "files": [
@@ -14,6 +14,6 @@
   ],
   "notes": [
     "All identifiers and content are synthetic.",
-    "This fixture intentionally includes branches, unknown roles, multimodal parts, tool metadata, optional datasets, and an opaque asset reference."
+    "This fixture intentionally includes branches, unknown roles, multimodal parts, tool metadata, optional datasets, and an opaque asset reference without depending on a provider schema."
   ]
 }
