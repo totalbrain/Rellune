@@ -259,7 +259,7 @@ class ChatGPTAdapter(Adapter):
             yield Conversation(local_id, "local-account", self.provider, record.get("title"), source_id, record.get("create_time") or record.get("created_at"), record.get("update_time") or record.get("updated_at"), messages, extensions=conversation_extensions, provenance_id=provenance.source_record), provenance
 
 
-class VirtualProviderAdapter(Adapter):
+class ReferenceFixtureAdapter(Adapter):
     """Provider-neutral reference adapter for development and regression tests.
 
     The reference format is intentionally independent from provider adapters.
@@ -376,6 +376,11 @@ class VirtualProviderAdapter(Adapter):
             value = part.get("value", part.get("text", part.get("content", part)))
             normalized.append(ContentPart(kind, value, source_metadata={"part_index": index}, preservation={"raw_part": part}))
         return normalized or [ContentPart("unknown", value, preservation={"reason": "empty-parts"})]
+
+
+# Backward-compatible name for callers that adopted the original development
+# terminology. The reference fixture is not a real external provider.
+VirtualProviderAdapter = ReferenceFixtureAdapter
 
 
 class GrokAdapter(Adapter):

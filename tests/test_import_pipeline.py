@@ -1,12 +1,13 @@
 import unittest
 
-from rellune_importer import ImportPipeline, VirtualProviderAdapter
+from rellune_importer import ImportPipeline, ReferenceFixtureAdapter, VirtualProviderAdapter
 
 
 class ImportPipelineTests(unittest.TestCase):
     def test_virtual_reference_is_opt_in(self):
         self.assertNotIn("virtual", ImportPipeline().adapters)
-        reference = VirtualProviderAdapter()
+        reference = ReferenceFixtureAdapter()
+        self.assertIs(VirtualProviderAdapter, ReferenceFixtureAdapter)
         self.assertFalse(hasattr(reference, "source_adapter"))
         self.assertIn("virtual", ImportPipeline(include_reference=True).adapters)
 
@@ -23,7 +24,7 @@ class ImportPipelineTests(unittest.TestCase):
             ],
         }]
 
-        pipeline = ImportPipeline(adapters=[VirtualProviderAdapter()])
+        pipeline = ImportPipeline(adapters=[ReferenceFixtureAdapter()])
         summary = pipeline.import_document("virtual", document)
 
         self.assertEqual(summary.status, "completed")
@@ -48,7 +49,7 @@ class ImportPipelineTests(unittest.TestCase):
             "manifest": {"source": "synthetic"},
         }
 
-        pipeline = ImportPipeline(adapters=[VirtualProviderAdapter()])
+        pipeline = ImportPipeline(adapters=[ReferenceFixtureAdapter()])
         summary = pipeline.import_document("virtual", document)
 
         self.assertEqual(summary.status, "completed")

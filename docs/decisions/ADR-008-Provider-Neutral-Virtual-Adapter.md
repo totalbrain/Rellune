@@ -6,7 +6,7 @@
 ## Decision
 
 Rellune development will target a provider-neutral `Adapter` contract and a
-`VirtualProviderAdapter` reference implementation. The virtual adapter reuses
+`ReferenceFixtureAdapter` reference implementation. The reference adapter
 the current ChatGPT-shaped fixture language but emits canonical records under
 the independent provider identity `virtual`.
 
@@ -21,7 +21,7 @@ layers. Binding every development test to a live provider format makes
 regressions slower to diagnose and encourages provider-specific logic in
 persistence, search, export, and recovery.
 
-The virtual adapter gives the project a deterministic contract target while
+The reference fixture adapter gives the project a deterministic contract target while
 preserving a traceable relationship to the current ChatGPT parser.
 
 ## Consequences
