@@ -19,7 +19,7 @@ def _read_json(path: str) -> Any:
 
 
 def _read_provider_input(provider: str, input_path: str) -> Any:
-    """Read either a provider JSON file or a ChatGPT export directory."""
+    """Read a provider JSON file or a supported export directory."""
     path = Path(input_path)
     if not path.is_dir():
         return _read_json(input_path)
@@ -28,7 +28,7 @@ def _read_provider_input(provider: str, input_path: str) -> Any:
 
     conversations_path = path / "conversations.json"
     if not conversations_path.is_file():
-        raise ValueError(f"ChatGPT export directory is missing {conversations_path.name}")
+        raise ValueError(f"Export directory is missing {conversations_path.name}")
     document: dict[str, Any] = {"conversations": _read_json(str(conversations_path))}
     optional_files = {
         "library_files.json": "library_files",
@@ -56,7 +56,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     import_command = commands.add_parser("import", help="Import a provider export")
     import_command.add_argument("provider", choices=("virtual", "chatgpt", "grok"))
-    import_command.add_argument("input", help="JSON export file or ChatGPT export directory")
+    import_command.add_argument("input", help="JSON export file or supported export directory")
 
     search_command = commands.add_parser("search", help="Search active canonical records")
     search_command.add_argument("query")
@@ -100,7 +100,7 @@ def main(argv: list[str] | None = None) -> int:
     repository = _repository(args)
     try:
         if args.command == "import":
-            summary = ImportPipeline(repository=repository).import_document(
+            summary = ImportPipeline(repository=repository, include_reference=args.provider == "virtual").import_document(
                 args.provider, _read_provider_input(args.provider, args.input), input_name=args.input
             )
             print(json.dumps(asdict(summary), ensure_ascii=False, sort_keys=True))

@@ -1,7 +1,7 @@
 # Provider-neutral virtual export fixture
 
-This folder is a fully synthetic, safe-to-publish approximation of the
-minimum export dataset for provider-neutral development. It contains no real
+This folder is a fully synthetic, safe-to-publish minimum export dataset for
+provider-neutral development. It contains no real
 account data, message text, identifiers, URLs, or binary assets, and it is not
 owned by or modeled as a fixture for any specific provider.
 

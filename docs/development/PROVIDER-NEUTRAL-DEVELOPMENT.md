@@ -1,7 +1,7 @@
 # Provider-neutral development flow
 
 Rellune now has a `VirtualProviderAdapter` reference implementation. It uses
-the current ChatGPT-shaped fixture language as input, but emits canonical data
+an independent generic graph/message fixture contract and emits canonical data
 under the independent provider key `virtual`. This gives the pipeline,
 persistence, search, export, backup, restore, migration, and recovery tests a
 stable provider-neutral target.

@@ -14,10 +14,13 @@ from .persistence import SQLiteRepository
 class ImportPipeline:
     """Incremental, provider-isolated import pipeline."""
 
-    def __init__(self, adapters: Iterable[Adapter] | None = None, archive: Archive | None = None, repository: SQLiteRepository | None = None):
+    def __init__(self, adapters: Iterable[Adapter] | None = None, archive: Archive | None = None, repository: SQLiteRepository | None = None, *, include_reference: bool = False):
+        default_adapters: tuple[Adapter, ...] = (ChatGPTAdapter(), GrokAdapter())
+        if include_reference:
+            default_adapters = (VirtualProviderAdapter(),) + default_adapters
         self.adapters = {
             adapter.provider: adapter
-            for adapter in (adapters or (VirtualProviderAdapter(), ChatGPTAdapter(), GrokAdapter()))
+            for adapter in (adapters or default_adapters)
         }
         self.repository = repository
         self.archive = archive or (repository.load_archive() if repository else Archive())

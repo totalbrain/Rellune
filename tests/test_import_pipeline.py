@@ -4,17 +4,21 @@ from rellune_importer import ImportPipeline, VirtualProviderAdapter
 
 
 class ImportPipelineTests(unittest.TestCase):
+    def test_virtual_reference_is_opt_in(self):
+        self.assertNotIn("virtual", ImportPipeline().adapters)
+        self.assertIn("virtual", ImportPipeline(include_reference=True).adapters)
+
     def test_virtual_provider_isolated_from_chatgpt_provider_identity(self):
         document = [{
             "id": "virtual-chat-1",
             "title": "Reference fixture",
-            "mapping": {
-                "root": {"message": None},
-                "u": {"parent": "root", "message": {
-                    "id": "virtual-m-1", "author": {"role": "user"},
-                    "content": {"parts": ["reference content"]},
+            "graph": [
+                {"id": "root", "parent_id": None, "children": ["u"], "message": None},
+                {"id": "u", "parent_id": "root", "message": {
+                    "id": "virtual-m-1", "role": "user",
+                    "parts": [{"kind": "text", "value": "reference content"}],
                 }},
-            },
+            ],
         }]
 
         pipeline = ImportPipeline(adapters=[VirtualProviderAdapter()])
@@ -24,7 +28,8 @@ class ImportPipelineTests(unittest.TestCase):
         self.assertEqual(summary.provider, "virtual")
         conversation = pipeline.archive.conversations[0]
         self.assertEqual(conversation.provider, "virtual")
-        self.assertEqual(conversation.extensions["virtual_provider"]["source_provider"], "chatgpt")
+        self.assertEqual(conversation.extensions["virtual"]["contract"], "provider-neutral-reference-v1")
+        self.assertNotIn("chatgpt", str(conversation.extensions).lower())
         self.assertEqual(pipeline.archive.provenance[0].provider, "virtual")
         self.assertEqual(pipeline.validate(), [])
 
