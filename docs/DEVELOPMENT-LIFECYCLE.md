@@ -13,6 +13,7 @@ Short-lived work branches use `feature/`, `fix/`, `docs/`, `test/`, or
 `chore/` prefixes and merge through pull requests. Direct pushes to `main`,
 `develop`, `alpha`, and `beta` should be disabled in repository settings.
 For dependent work, see the optional [stacked pull request workflow](STACKED-PR-WORKFLOW.md).
+For the complete operational sequence, see [Branch and GitHub Actions workflow](development/BRANCH-AND-ACTIONS-WORKFLOW.md).
 
 ## Versioning
 
@@ -36,6 +37,10 @@ must be called out separately.
 5. Run the full release checklist and backup/restore checks.
 6. Promote only approved release content to `main`, update `CHANGELOG.md`, and tag `vX.Y.Z`.
 7. GitHub Actions builds the package and publishes a GitHub Release artifact.
+
+Release tags are accepted only when their commit is reachable from `main`.
+CI runs independently for pushes and Pull Requests targeting all four managed
+branches; it never performs branch promotion automatically.
 
 ## Definition of done
 
