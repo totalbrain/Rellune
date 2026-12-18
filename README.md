@@ -39,6 +39,7 @@ docs/
   development/
     MVP-Roadmap.md
     PROJECT-STATUS.md
+    BRANCH-AND-ACTIONS-WORKFLOW.md
     Stage-5-Technology-and-Runtime-Architecture.md
     Stage-6-Development-Plan.md
 ```
@@ -112,6 +113,7 @@ See [Stage 7 release checklist](docs/development/Stage-7-Release-Checklist.md).
 ## Project management and contribution
 
 - [Development lifecycle](docs/DEVELOPMENT-LIFECYCLE.md) — branches, versioning, releases, and definition of done.
+- [Branch and Actions workflow](docs/development/BRANCH-AND-ACTIONS-WORKFLOW.md) — branch promotion, CI, release gates, and code/documentation synchronization.
 - [Project governance](docs/PROJECT-GOVERNANCE.md) — GitHub Project statuses, fields, labels, and decision policy.
 - [Contributing guide](CONTRIBUTING.md) — setup, tests, privacy rules, and pull requests.
 - [Changelog](CHANGELOG.md) — release history.
