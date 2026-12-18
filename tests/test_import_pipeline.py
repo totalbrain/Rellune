@@ -6,6 +6,8 @@ from rellune_importer import ImportPipeline, VirtualProviderAdapter
 class ImportPipelineTests(unittest.TestCase):
     def test_virtual_reference_is_opt_in(self):
         self.assertNotIn("virtual", ImportPipeline().adapters)
+        reference = VirtualProviderAdapter()
+        self.assertFalse(hasattr(reference, "source_adapter"))
         self.assertIn("virtual", ImportPipeline(include_reference=True).adapters)
 
     def test_virtual_provider_isolated_from_chatgpt_provider_identity(self):
@@ -32,6 +34,28 @@ class ImportPipelineTests(unittest.TestCase):
         self.assertNotIn("chatgpt", str(conversation.extensions).lower())
         self.assertEqual(pipeline.archive.provenance[0].provider, "virtual")
         self.assertEqual(pipeline.validate(), [])
+
+    def test_virtual_provider_parses_legacy_messages_without_provider_fields(self):
+        document = {
+            "conversations": [{
+                "id": "virtual-legacy-1",
+                "title": "Legacy generic fixture",
+                "messages": [
+                    {"id": "m-1", "role": "user", "parts": [{"kind": "text", "value": "hello"}]},
+                    {"id": "m-2", "role": "assistant", "parts": [{"kind": "text", "value": "world"}]},
+                ],
+            }],
+            "manifest": {"source": "synthetic"},
+        }
+
+        pipeline = ImportPipeline(adapters=[VirtualProviderAdapter()])
+        summary = pipeline.import_document("virtual", document)
+
+        self.assertEqual(summary.status, "completed")
+        conversation = pipeline.archive.conversations[0]
+        self.assertEqual(len(conversation.messages), 2)
+        self.assertEqual([part.value for part in conversation.messages[0].content], ["hello"])
+        self.assertNotIn("chatgpt", str(conversation).lower())
 
     def test_chatgpt_mapping_is_normalized_and_preserves_unknown_role(self):
         document = [{
