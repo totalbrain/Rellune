@@ -31,6 +31,11 @@ class Stage7IntegrationTests(unittest.TestCase):
                 archive.conversations[0].extensions["export_datasets"]["library_files"][0]["file_id"],
                 "virtual-file-001",
             )
+            inventory = archive.conversations[0].extensions["export_datasets"]["file_inventory"]
+            inventory_paths = {entry["path"] for entry in inventory}
+            self.assertIn("index.html", inventory_paths)
+            self.assertIn("assets/virtual-file-001.dat", inventory_paths)
+            self.assertTrue(all(len(entry["sha256"]) == 64 for entry in inventory))
             repository.close()
 
     def test_cli_imports_both_synthetic_providers_and_rebuilds_search(self):

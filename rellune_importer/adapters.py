@@ -254,7 +254,7 @@ class ChatGPTAdapter(Adapter):
             }
             if export_datasets:
                 conversation_extensions["export_datasets"] = {
-                    key: value for key, value in export_datasets.items() if key in {"library_files", "export_manifest", "sites_export_manifest", "conversation_asset_file_names"}
+                    key: value for key, value in export_datasets.items() if key in {"library_files", "export_manifest", "sites_export_manifest", "conversation_asset_file_names", "file_inventory"}
                 }
             yield Conversation(local_id, "local-account", self.provider, record.get("title"), source_id, record.get("create_time") or record.get("created_at"), record.get("update_time") or record.get("updated_at"), messages, extensions=conversation_extensions, provenance_id=provenance.source_record), provenance
 

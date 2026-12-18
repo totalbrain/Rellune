@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from dataclasses import asdict
 from pathlib import Path
@@ -16,6 +17,30 @@ from .exporting import export_json
 def _read_json(path: str) -> Any:
     with Path(path).open("r", encoding="utf-8") as handle:
         return json.load(handle)
+
+
+def _file_inventory(root: Path) -> list[dict[str, Any]]:
+    """Hash every regular file in an export directory without logging content."""
+    resolved_root = root.resolve()
+    inventory: list[dict[str, Any]] = []
+    for candidate in sorted(root.rglob("*")):
+        if not candidate.is_file():
+            continue
+        if candidate.is_symlink():
+            raise ValueError(f"Export directory contains unsupported symlink: {candidate.name}")
+        resolved_candidate = candidate.resolve()
+        try:
+            relative = resolved_candidate.relative_to(resolved_root).as_posix()
+        except ValueError as error:
+            raise ValueError("Export directory contains a path outside its root") from error
+        digest = hashlib.sha256()
+        size = 0
+        with candidate.open("rb") as handle:
+            for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                digest.update(chunk)
+                size += len(chunk)
+        inventory.append({"path": relative, "size_bytes": size, "sha256": digest.hexdigest()})
+    return inventory
 
 
 def _read_provider_input(provider: str, input_path: str) -> Any:
@@ -42,6 +67,7 @@ def _read_provider_input(provider: str, input_path: str) -> Any:
     nested_manifest = path / "sites" / "export_manifest.json"
     if nested_manifest.is_file():
         document["sites_export_manifest"] = _read_json(str(nested_manifest))
+    document["file_inventory"] = _file_inventory(path)
     return document
 
 
