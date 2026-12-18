@@ -41,5 +41,7 @@ The virtual provider is available for local contract and CLI tests:
 python -m rellune_importer.cli --database virtual.sqlite3 import virtual fixture.json
 ```
 
-It may also read a ChatGPT-shaped export directory. The resulting records have
-`provider = "virtual"` and preserve the source adapter and contract metadata.
+It may also read a provider-neutral export directory containing a
+`conversations.json` collection and optional datasets. The resulting records
+have `provider = "virtual"` and preserve the source adapter and contract
+metadata.
