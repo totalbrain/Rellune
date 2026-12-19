@@ -22,7 +22,7 @@ jobs:
             echo "Release tags must point to a commit reachable from origin/main" >&2
             exit 1
           }
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Verify package version matches tag
