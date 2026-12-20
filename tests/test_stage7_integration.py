@@ -10,6 +10,60 @@ from rellune_importer.persistence import SQLiteRepository
 
 
 class Stage7IntegrationTests(unittest.TestCase):
+    def test_cli_imports_chatgpt_export_fixture_and_persists_expected_values(self):
+        fixture = Path(__file__).parent / "fixtures" / "chatgpt_export_fixture"
+        with tempfile.TemporaryDirectory() as directory:
+            database = Path(directory) / "chatgpt.sqlite3"
+            output = StringIO()
+            with redirect_stdout(output):
+                self.assertEqual(main(["--database", str(database), "import", "chatgpt", str(fixture)]), 0)
+
+            summary = json.loads(output.getvalue())
+            self.assertEqual(summary["provider"], "chatgpt")
+            self.assertEqual(summary["conversations_imported"], 1)
+            self.assertEqual(summary["messages_imported"], 3)
+
+            repository = SQLiteRepository(database)
+            archive = repository.load_archive()
+            self.assertEqual(len(archive.conversations), 1)
+            conversation = archive.conversations[0]
+            self.assertEqual(conversation.provider, "chatgpt")
+            self.assertEqual(conversation.source_id, "chatgpt-export-001")
+            self.assertEqual(conversation.title, "Exported release planning")
+            self.assertEqual(conversation.created_at, "2026-02-01T10:00:00Z")
+            self.assertEqual(conversation.updated_at, "2026-02-01T10:05:00Z")
+            self.assertEqual(len(conversation.messages), 3)
+
+            messages = {message.source_id: message for message in conversation.messages}
+            user = messages["chatgpt-message-user-001"]
+            assistant = messages["chatgpt-message-assistant-001"]
+            model = messages["chatgpt-message-model-001"]
+            self.assertEqual(user.role, "user")
+            self.assertEqual([part.value for part in user.content], ["Prepare the release checklist."])
+            self.assertEqual(assistant.role, "assistant")
+            self.assertEqual(assistant.content[0].value, "The release checklist is ready.")
+            self.assertEqual(assistant.content[1].kind, "image")
+            self.assertEqual(assistant.content[1].source_metadata["asset_pointer"], "sediment://file-001")
+            self.assertEqual(model.role, "unknown")
+            self.assertEqual(model.source_role, "model")
+            self.assertEqual(model.content[0].value, "This model-role observation is preserved.")
+
+            graph = conversation.extensions["chatgpt"]["mapping_graph"]
+            self.assertEqual(len(graph), 4)
+            self.assertIn("client-created-root", conversation.extensions["chatgpt"]["root_sentinels"])
+            datasets = conversation.extensions["export_datasets"]
+            self.assertEqual(datasets["library_files"][0]["file_id"], "file-001")
+            inventory_paths = {entry["path"] for entry in datasets["file_inventory"]}
+            self.assertIn("index.html", inventory_paths)
+            self.assertIn("assets/file-001.dat", inventory_paths)
+            self.assertTrue(all(len(entry["sha256"]) == 64 for entry in datasets["file_inventory"]))
+
+            output = StringIO()
+            with redirect_stdout(output):
+                self.assertEqual(main(["--database", str(database), "validate"]), 0)
+            self.assertEqual(json.loads(output.getvalue())["errors"], [])
+            repository.close()
+
     def test_cli_imports_provider_neutral_directory_fixture(self):
         fixture = Path(__file__).parent / "fixtures" / "virtual_export_fixture"
         with tempfile.TemporaryDirectory() as directory:

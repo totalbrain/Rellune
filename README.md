@@ -139,6 +139,30 @@ API/UI productization, provider expansion, and knowledge features be treated as
 post-MVP work. MCP/A2A and hosted multi-tenancy remain outside the MVP until an
 ADR changes that boundary.
 
+## **Windows one-click installation**
+
+> **The recommended Windows installation is one-click:**
+>
+> 1. Open the latest GitHub Release.
+> 2. Download `Rellune-*-Windows-x64-Setup.exe`.
+> 3. **Double-click the `.exe` and follow the installer.**
+>
+> **No separate Python installation is required.** The installer includes the
+> Python runtime, installs Rellune for the current Windows user, and creates a
+> Start Menu shortcut for the CLI help. A SHA-256 checksum file is published
+> next to the installer for local integrity verification.
+
+After installation, run Rellune from a terminal with commands such as
+`rellune --database archive.sqlite3 search "keyword"`. The installer packages
+the current CLI; a graphical user interface is not part of this Alpha preview.
+
+For maintainers building locally, install Inno Setup 6 and run:
+
+```powershell
+python -m pip install pyinstaller
+.\scripts\windows\build-installer.ps1
+```
+
 ## GitHub project bootstrap
 
 Repository owners can configure the public repository, SEO metadata, labels,
