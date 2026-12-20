@@ -1,6 +1,0 @@
-{
-  "dataset": "sites",
-  "source": "synthetic",
-  "records": [],
-  "notes": ["Empty optional nested manifest included to exercise directory discovery."]
-}
