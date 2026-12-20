@@ -11,6 +11,12 @@ Rellune is a local-first, privacy-aware, provider-independent AI conversation ar
 ![Local-first Rellune architecture from provider adapters to SQLite and FTS5](docs/assets/architecture-overview.svg)
 *Figure: Placeholder for the Rellune architecture diagram; replace this SVG with a final diagram while preserving the alt text.*
 
+## Product vision and long-term capabilities
+
+The [Product Vision and Capability Catalog](docs/product/PRODUCT-VISION-AND-CAPABILITY-CATALOG.md) describes the broader direction beyond the current MVP: provider-independent AI conversation management, knowledge extraction, context portability, optional cloud and S3-compatible storage, integrations, and the contributor ecosystem. Its proposals do not change the current MVP scope.
+
+Have a product or technical idea? [Submit an idea](https://github.com/totalbrain/rellune/issues/new?template=idea.yml) or start a [GitHub Discussion](https://github.com/totalbrain/rellune/discussions). Proposals are triaged and tracked; submission does not guarantee acceptance or implementation.
+
 ## MVP target
 
 The first release focuses on importing conversation exports from ChatGPT and Grok, normalizing them into a common model, and making the archive searchable and easy to browse.
@@ -31,6 +37,7 @@ docs/
     VISION.md
     CAPABILITY.md
     Product-Definition.md
+    PRODUCT-VISION-AND-CAPABILITY-CATALOG.md
   architecture/
     System-Architecture.md
     Canonical-Data-Model.md
@@ -82,7 +89,7 @@ The `rellune_importer` package implements the import/normalization boundary desc
 `docs/architecture/Import-Export-Architecture.md`:
 
 - `ChatGPTAdapter` and `GrokAdapter` keep provider parsing separate from the canonical model.
-- `ReferenceFixtureAdapter` provides a provider-neutral reference target for development and regression tests; `VirtualProviderAdapter` remains a compatibility alias.
+- `VirtualProviderAdapter` provides a provider-neutral reference target for development and regression tests.
 - `ImportPipeline` computes an input fingerprint, assigns an import run identity, processes records incrementally, and returns actionable summaries.
 - Source identifiers, source records, unknown roles/content, and mapping warnings are preserved as provenance/extensions rather than silently discarded.
 - Conversation-level duplicate detection makes re-importing the same provider archive safe.

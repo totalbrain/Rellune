@@ -1,0 +1,85 @@
+name: Product or technical idea
+description: Propose a capability, workflow, integration, or ecosystem improvement
+title: "[Idea]: "
+labels: ["idea", "type:feature", "needs decision"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this template for product and technical proposals. For early discussion, use GitHub Discussions. Do not include private exports, credentials, personal conversation content, or security vulnerabilities.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and user value
+      description: What problem exists, who experiences it, and why does it matter?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed idea
+      description: Describe the outcome or capability. Implementation details are optional.
+    validations:
+      required: true
+  - type: textarea
+    id: use_cases
+    attributes:
+      label: Example use cases
+      description: Describe one or more concrete user scenarios.
+    validations:
+      required: false
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence and alternatives
+      description: User requests, workflow examples, links, existing workarounds, or competing approaches.
+    validations:
+      required: false
+  - type: textarea
+    id: impact
+    attributes:
+      label: Scope and affected areas
+      description: Import, data model, search, storage, privacy, integrations, UX, developer ecosystem, etc.
+    validations:
+      required: false
+  - type: textarea
+    id: privacy
+    attributes:
+      label: Privacy, security, and compatibility considerations
+      description: What data is accessed, stored, transmitted, transformed, or deleted? Are schema or migration changes involved?
+    validations:
+      required: false
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Possible acceptance criteria
+      description: How could we verify that the idea works and provides value?
+    validations:
+      required: false
+  - type: dropdown
+    id: horizon
+    attributes:
+      label: Suggested horizon
+      options:
+        - MVP (requires scope review)
+        - V1
+        - Future
+        - Unsure
+    validations:
+      required: false
+  - type: input
+    id: attribution
+    attributes:
+      label: Attribution preference
+      description: GitHub username or preferred credit; write "anonymous" if you do not want public attribution.
+    validations:
+      required: false
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Participation
+      options:
+        - label: I am interested in researching or refining this idea.
+        - label: I am interested in designing it.
+        - label: I am interested in implementing it.
+        - label: I am only submitting feedback.
