@@ -35,6 +35,7 @@ jobs:
               "tests/",
               "scripts/",
               "packaging/",
+              "packaging/",
           )
           forbidden_files = {
               "pyproject.toml",
