@@ -20,6 +20,7 @@
 - [ ] Import and validate representative sanitized Grok exports supplied outside the repository.
 - [ ] Compare preservation, warnings, timestamps, branches, artifacts, and duplicate behavior against source exports.
 - [ ] Approve the MVP readiness decision with evidence from both providers.
+- [x] Windows installer build is defined for tagged releases and includes a SHA-256 checksum.
 
 ## Operational boundaries
 
