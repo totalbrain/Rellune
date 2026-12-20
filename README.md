@@ -34,6 +34,8 @@ The planned MVP should establish a durable foundation for:
 ```text
 docs/
   product/
+    VISION.md
+    CAPABILITY.md
     Product-Definition.md
     PRODUCT-VISION-AND-CAPABILITY-CATALOG.md
   architecture/
@@ -61,7 +63,12 @@ duplicate, warning, and round-trip validation gate.
 
 Initial providers: ChatGPT and Grok.
 
-See [Product Definition](docs/product/Product-Definition.md) for the current scope and [Product & Engineering Handoff](docs/product-handoff.md) for the initial handoff.
+Product documentation:
+
+- [Product Vision](docs/product/VISION.md) — strategic direction and principles.
+- [Capability Catalog](docs/product/CAPABILITY.md) — capability definitions, status, and dependencies.
+- [Product Definition](docs/product/Product-Definition.md) — authoritative current MVP scope.
+- [Product & Engineering Handoff](docs/product-handoff.md) — initial handoff.
 See [Stage 5 — Technology and runtime architecture](docs/development/Stage-5-Technology-and-Runtime-Architecture.md)
 for the selected local SQLite/FTS5 runtime and implementation boundaries.
 See [Stage 6 — Development plan](docs/development/Stage-6-Development-Plan.md)

@@ -6,7 +6,7 @@ from contextlib import contextmanager
 from typing import Any, Iterable
 from uuid import uuid4
 
-from .adapters import Adapter, ChatGPTAdapter, GrokAdapter
+from .adapters import Adapter, ChatGPTAdapter, GrokAdapter, ReferenceFixtureAdapter
 from .models import Archive, ImportSummary
 from .persistence import SQLiteRepository
 
@@ -14,8 +14,14 @@ from .persistence import SQLiteRepository
 class ImportPipeline:
     """Incremental, provider-isolated import pipeline."""
 
-    def __init__(self, adapters: Iterable[Adapter] | None = None, archive: Archive | None = None, repository: SQLiteRepository | None = None):
-        self.adapters = {adapter.provider: adapter for adapter in (adapters or (ChatGPTAdapter(), GrokAdapter()))}
+    def __init__(self, adapters: Iterable[Adapter] | None = None, archive: Archive | None = None, repository: SQLiteRepository | None = None, *, include_reference: bool = False):
+        default_adapters: tuple[Adapter, ...] = (ChatGPTAdapter(), GrokAdapter())
+        if include_reference:
+            default_adapters = (ReferenceFixtureAdapter(),) + default_adapters
+        self.adapters = {
+            adapter.provider: adapter
+            for adapter in (adapters or default_adapters)
+        }
         self.repository = repository
         self.archive = archive or (repository.load_archive() if repository else Archive())
 

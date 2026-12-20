@@ -233,7 +233,13 @@ class ChatGPTAdapter(Adapter):
             elif isinstance(record.get("messages"), list):
                 for order, raw in enumerate(record["messages"]):
                     if isinstance(raw, dict):
-                        message, message_provenance = self._message(raw, local_id, order, run_id, fingerprint, f"conversations[{index}].messages[{order}]")
+                        content_warnings: list[str] = []
+                        content_parts = self._virtual_parts(raw.get("parts", raw.get("content", raw.get("text"))), content_warnings)
+                        message, message_provenance = self._message(
+                            raw, local_id, order, run_id, fingerprint,
+                            f"conversations[{index}].messages[{order}]",
+                            content_parts=content_parts, content_warnings=content_warnings,
+                        )
                         warnings.extend(message_provenance.mapping_warnings)
                         messages.append(message)
             else:
@@ -248,9 +254,133 @@ class ChatGPTAdapter(Adapter):
             }
             if export_datasets:
                 conversation_extensions["export_datasets"] = {
-                    key: value for key, value in export_datasets.items() if key in {"library_files", "export_manifest", "sites_export_manifest", "conversation_asset_file_names"}
+                    key: value for key, value in export_datasets.items() if key in {"library_files", "export_manifest", "sites_export_manifest", "conversation_asset_file_names", "file_inventory"}
                 }
             yield Conversation(local_id, "local-account", self.provider, record.get("title"), source_id, record.get("create_time") or record.get("created_at"), record.get("update_time") or record.get("updated_at"), messages, extensions=conversation_extensions, provenance_id=provenance.source_record), provenance
+
+
+class ReferenceFixtureAdapter(Adapter):
+    """Provider-neutral reference adapter for development and regression tests.
+
+    The reference format is intentionally independent from provider adapters.
+    It accepts a small generic graph/message fixture so service-layer tests do
+    not inherit any provider's export assumptions.
+    """
+
+    provider = "virtual"
+    version = "0.1-virtual"
+
+    def parse(self, document: Any, *, run_id: str, fingerprint: str) -> Iterator[tuple[Conversation, Provenance]]:
+        records = document.get("conversations", document) if isinstance(document, dict) else document
+        if not isinstance(records, list):
+            raise ValueError("Virtual export must be a JSON array or an object with conversations")
+
+        for index, record in enumerate(records):
+            if not isinstance(record, dict):
+                continue
+            source_id = _source_id(record)
+            local_id = hashlib.sha256(f"virtual|{source_id or index}".encode()).hexdigest()[:24]
+            warnings: list[str] = []
+            provenance = self._provenance(run_id, fingerprint, f"conversations[{index}]", warnings)
+            messages: list[Message] = []
+            graph_nodes: list[dict[str, Any]] = []
+            graph = record.get("graph")
+            if isinstance(graph, list):
+                local_by_source: dict[str, str] = {}
+                for order, node in enumerate(graph):
+                    if not isinstance(node, dict):
+                        warnings.append(f"unsupported virtual graph node preserved at index {order}")
+                        continue
+                    raw = node.get("message") if isinstance(node.get("message"), dict) else None
+                    parent_source = node.get("parent_id")
+                    node_id = str(node.get("id") or order)
+                    if raw is not None:
+                        raw_dict = dict(raw)
+                        raw_dict["id"] = raw_dict.get("id") or node_id
+                        raw_dict["parent_id"] = raw_dict.get("parent_id", parent_source)
+                        content_warnings: list[str] = []
+                        content_parts = self._virtual_parts(raw_dict.get("parts", raw_dict.get("content", raw_dict.get("text"))), content_warnings)
+                        message, message_provenance = self._message(
+                            raw_dict, local_id, order, run_id, fingerprint,
+                            f"conversations[{index}].graph[{node_id}]",
+                            content_parts=content_parts, content_warnings=content_warnings,
+                        )
+                        message.extensions = {"source": raw_dict, "virtual": {"graph_node_id": node_id, "source_parent_id": parent_source}}
+                        warnings.extend(message_provenance.mapping_warnings)
+                        messages.append(message)
+                        local_by_source[node_id] = message.local_id
+                        if message.source_id:
+                            local_by_source[str(message.source_id)] = message.local_id
+                    graph_nodes.append({
+                        "node_id": node_id,
+                        "message_id": str(raw.get("id")) if raw is not None and raw.get("id") is not None else None,
+                        "parent_id": str(parent_source) if parent_source is not None else None,
+                        "children": [str(child) for child in node.get("children", [])] if isinstance(node.get("children"), list) else [],
+                        "has_message": raw is not None,
+                    })
+                for message in messages:
+                    parent_source = message.extensions.get("virtual", {}).get("source_parent_id")
+                    message.parent_message_id = local_by_source.get(str(parent_source)) if parent_source is not None else None
+                    if parent_source is not None and message.parent_message_id is None:
+                        warnings.append(f"unresolved virtual parent preserved: {parent_source}")
+                        message.extensions["virtual"]["unresolved_parent_id"] = parent_source
+            elif isinstance(record.get("messages"), list):
+                for order, raw in enumerate(record["messages"]):
+                    if isinstance(raw, dict):
+                        content_warnings: list[str] = []
+                        content_parts = self._virtual_parts(raw.get("parts", raw.get("content", raw.get("text"))), content_warnings)
+                        message, message_provenance = self._message(
+                            raw, local_id, order, run_id, fingerprint,
+                            f"conversations[{index}].messages[{order}]",
+                            content_parts=content_parts, content_warnings=content_warnings,
+                        )
+                        warnings.extend(message_provenance.mapping_warnings)
+                        messages.append(message)
+            else:
+                warnings.append("conversation has no supported graph or messages collection")
+
+            conversation_extensions: dict[str, Any] = {
+                "source": {key: value for key, value in record.items() if key not in {"graph", "messages"}},
+                "virtual": {"graph": graph_nodes, "contract": "provider-neutral-reference-v1"},
+            }
+            if isinstance(document, dict):
+                conversation_extensions["export_datasets"] = {
+                    key: value for key, value in document.items() if key != "conversations"
+                }
+            yield Conversation(
+                local_id, "local-account", self.provider,
+                record.get("title"), source_id,
+                record.get("created_at"), record.get("updated_at"), messages,
+                extensions=conversation_extensions, provenance_id=provenance.source_record,
+            ), provenance
+
+    @staticmethod
+    def _virtual_parts(value: Any, warnings: list[str]) -> list[ContentPart]:
+        if isinstance(value, str):
+            return [ContentPart("text", value)]
+        if not isinstance(value, list):
+            return Adapter._parts(value, warnings)
+        normalized: list[ContentPart] = []
+        for index, part in enumerate(value):
+            if isinstance(part, str):
+                normalized.append(ContentPart("text", part, source_metadata={"part_index": index}))
+                continue
+            if not isinstance(part, dict):
+                warnings.append(f"unsupported virtual content part preserved at index {index}")
+                normalized.append(ContentPart("unknown", part, preservation={"part_index": index}))
+                continue
+            kind = str(part.get("kind") or "unknown")
+            if kind not in {"text", "image", "file", "link", "code", "unknown"}:
+                warnings.append(f"unsupported virtual content kind preserved: {kind}")
+                kind = "unknown"
+            value = part.get("value", part.get("text", part.get("content", part)))
+            normalized.append(ContentPart(kind, value, source_metadata={"part_index": index}, preservation={"raw_part": part}))
+        return normalized or [ContentPart("unknown", value, preservation={"reason": "empty-parts"})]
+
+
+# Backward-compatible name for callers that adopted the original development
+# terminology. The reference fixture is not a real external provider.
+VirtualProviderAdapter = ReferenceFixtureAdapter
 
 
 class GrokAdapter(Adapter):
