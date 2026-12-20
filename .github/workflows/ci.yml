@@ -1,10 +1,10 @@
-name: CI
+name: Product CI
 
 on:
   push:
-    branches: [main, develop, alpha, beta]
+    branches: [develop, alpha]
   pull_request:
-    branches: [main, develop, alpha, beta]
+    branches: [develop, alpha]
 
 permissions:
   contents: read

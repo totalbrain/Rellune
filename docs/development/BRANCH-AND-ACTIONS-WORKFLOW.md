@@ -1,128 +1,139 @@
 # Rellune branch and GitHub Actions workflow
 
-This document is the operational guide for combining Rellune's branches,
-Pull Requests, CI, provider validation, and releases.
+This is the operational companion to
+[Branch and Documentation Governance](BRANCH-AND-DOCUMENTATION-GOVERNANCE.md),
+which is authoritative if wording differs.
 
-## The branch pipeline
+## Branch flow
 
 ```text
-feature/*, fix/*, test/*, docs/*
-              |
-              v
-          develop
-              |
-              v
-            alpha
-              |
-              v
-             beta
-              |
-              v
-             main
-              |
-              v
-          vX.Y.Z release
+fork or short-lived work branch
+  feature/* | fix/* | test/* | docs/* | chore/*
+                    |
+                    | Pull Request
+                    v
+                 develop
+                    |
+                    | reviewed candidate promotion
+                    v
+                  alpha
+                    |
+                    | MVP Beta acceptance gate
+                    v
+                   beta
+                    |
+                    | approved MVP Beta promotion
+                    v
+                   main
 ```
 
-The arrows represent promotion after review and acceptance; GitHub Actions do
-not automatically merge or promote branches.
+Promotion is a deliberate maintainer action. GitHub Actions verifies changes;
+it does not automatically merge or promote branches.
 
-## Branch responsibilities
+## Branch responsibilities before MVP Beta
 
-| Branch | What belongs there | What must not happen there |
-| --- | --- | --- |
-| `develop` | Provider-neutral code, `ReferenceFixtureAdapter`, real adapters under development, tests, synthetic fixtures, and integrations | No release tag or stable-release claim |
-| `alpha` | The reviewed ChatGPT implementation, sanitized local-export validation, compatibility reports, and Alpha fixes | No claim that Grok or the final MVP is complete |
-| `beta` | Feature-frozen ChatGPT candidate, release evidence, regression fixes, and final packaging checks | No new feature scope or experimental provider code |
-| `main` | Approved documentation, release metadata, and approved release snapshots | No unfinished provider implementation |
+| Branch | What belongs there | What is excluded |
+|---|---|---|
+| `develop` | Product code, all active tests, synthetic fixtures, product/architecture docs, ADRs, developer discipline, workflows, CI and development tools | Stable-release claims |
+| `alpha` | A coherent candidate: product code, matching tests/fixtures, validation evidence, and candidate-specific operating documentation | Unrelated ongoing development |
+| `beta` | Documentation snapshots, release-plan/acceptance documentation, passive repository metadata, documentation-only automation | Product source, executable product tests, product build scripts, packaging code |
+| `main` | Public project/product/architecture documentation, contribution guidance, approved status and release information, passive repository metadata, documentation-only automation | Product source, executable product tests, product build scripts, packaging code |
 
-`ReferenceFixtureAdapter` is a development reference, not a production
-provider. Its compatibility alias `VirtualProviderAdapter` does not change
-that rule.
+GitHub Actions YAML is executable automation configuration, not product
+source code. It may exist on documentation-only branches only for repository
+governance and documentation checks. Such workflows must not build, test,
+package, publish, or deploy the product. Product CI and release automation
+remain with the development/candidate lifecycle until the future MVP Beta
+promotion is designed.
 
-## Normal development scenario
+## Work branch and Pull Request procedure
 
-1. Create a short-lived branch from `develop`:
-
-   ```powershell
+1. Start from the latest `develop`:
+   ```bash
    git switch develop
    git pull --ff-only origin develop
-   git switch -c feature/example-change
+   git switch -c docs/update-import-discipline
    ```
+2. Keep the branch focused. A documentation branch is appropriate for a
+   process clarification only when it does not leave a known implementation or
+   test change incomplete.
+3. Open a PR targeting `develop`, describe the motivation, affected
+   documents/components, compatibility impact, and validation performed.
+4. Wait for required checks and review. Resolve review threads.
+5. Merge the PR. Delete the short-lived branch (prefer GitHub automatic
+   deletion).
+6. If the change belongs in an Alpha candidate, explicitly promote the
+   relevant documentation together with that candidate; do not routinely
+   mirror all documentation changes to `alpha`.
 
-2. Implement the change and its tests. Use `ReferenceFixtureAdapter` for
-   provider-neutral service tests; use `ChatGPTAdapter` or `GrokAdapter` only
-   for provider-specific mapping tests.
-3. Open a Pull Request into `develop`.
-4. Wait for CI and review. Resolve failures before merge.
-5. After merge, promote the reviewed commit to `alpha` when it is part of the
-   ChatGPT validation scope.
-6. Perform the real sanitized validation locally. Keep raw exports and message
-   text outside GitHub; record only counts, hashes, warnings, and limitations.
-7. Promote to `beta` only after the Alpha checklist passes and the candidate is
-   feature-frozen.
-8. Promote to `main` only after the release checklist, CI, package build, and
-   release notes are approved.
+External contributors should work in a fork and open a PR from their fork to
+`develop`. They do not need to check out or understand `alpha`, `beta`, or
+`main` to contribute.
 
-## CI workflow
+## Documentation impact review
 
-The workflow in `.github/workflows/ci.yml` runs for:
+For every documentation/process/workflow change, classify its impact:
 
-- every push to `main`, `develop`, `alpha`, or `beta`;
-- every Pull Request targeting one of those branches.
+- **Descriptive only:** clarifies existing behavior; verify links, terminology,
+  and consistency with the current implementation.
+- **Developer procedure:** changes how contributors build, debug, test,
+  investigate, review, or release; check affected scripts, workflow files,
+  templates, and examples.
+- **Behavioral/contractual:** changes expected product behavior, data
+  preservation, schema, API/CLI, security, or privacy; include matching code,
+  schema, migration, or tests in the same PR, or record an explicit follow-up
+  and mark the behavior as not implemented.
+- **Governance/automation:** changes branch policy, CI/CD, permissions,
+  release rules, or repository automation; inspect the actual GitHub workflow
+  and settings implications, not only the prose.
 
-Each run tests Python 3.11, 3.12, and 3.13, then compiles the package,
-executes the complete unittest suite, and runs a CLI smoke test. CI verifies a
-branch or Pull Request; it does not promote or merge anything.
+Do not describe a proposed or planned behavior as implemented. If documentation
+and code disagree, record the discrepancy and resolve it through a PR; the
+document does not silently override the running implementation.
 
-## Release workflow
+## Test and fixture placement
 
-The workflow in `.github/workflows/release.yml` starts when a `v*.*.*` tag is
-pushed. It performs these gates:
+- Product unit, integration, regression, adapter, migration, and CLI tests live
+  in `tests/` on `develop`.
+- Synthetic and sanitized fixtures used by those tests live under
+  `tests/fixtures/` on `develop`.
+- The tests and fixtures required for a candidate are promoted with its code to
+  `alpha`.
+- Product tests, test helpers, raw export fixtures, and product build scripts
+  are excluded from `beta` and `main` until the MVP Beta is accepted.
+- Documentation lint/link checks are separate repository checks and do not
+  require the product test suite.
 
-1. Fetch the complete history and `origin/main`.
-2. Reject the tag unless its commit is reachable from `origin/main`.
-3. Verify that the tag version matches `pyproject.toml`.
-4. Run the full test suite.
-5. Build wheel and source artifacts.
-6. Create the GitHub Release.
+Never commit real personal exports or unsanitized conversation content. Keep
+source archives outside GitHub; store only synthetic or demonstrably sanitized
+regression fixtures.
 
-Therefore a release must follow this sequence:
+## CI and automation boundaries
 
-```text
-beta accepted -> main updated -> version/changelog updated -> CI green
-               -> tag pushed -> release workflow
-```
+- `develop` and `alpha` run product CI: supported Python matrix, compilation,
+  unit/integration tests, and CLI smoke tests.
+- `beta` and `main` run documentation/repository checks only before MVP Beta.
+- A docs-only workflow must not reference `pyproject.toml`, the product
+  package, `tests/`, installer scripts, or product build artifacts.
+- Workflow changes are executable automation changes. Review permissions,
+  third-party Action pinning, token scope, secret exposure, and the event
+  context before merging.
+- CI reports status; it does not perform branch promotion.
+- Do not retain an enabled product release workflow on a docs-only branch.
+  The previous tag-triggered package release workflow is incompatible with
+  the pre-MVP `main`/ `beta` content boundary and must be replaced or
+  reintroduced only as part of the approved MVP Beta release design.
 
-Never create a release tag directly on `develop` or `alpha`.
+## Promotion and recovery
 
-## Code versus documentation synchronization
-
-New implementation code is pushed to `develop` and, when appropriate, to
-`alpha`. `main` and `beta` may receive documentation, workflow configuration,
-roadmap, issue-management, and release-policy changes without receiving
-unfinished provider code. A documentation-only cherry-pick must be explicit;
-never merge the full `develop` branch into `main` or `beta` by habit.
-
-## Project board behavior
-
-- `Todo`: scoped but not started.
-- `In Progress`: actively implemented or being validated.
-- `Review`: Pull Request, evidence, or release review is pending.
-- `Blocked`: a decision, permission, fixture, or external dependency is missing.
-- `Done`: implementation, tests, docs, privacy/migration review, CI, and
-  Issue/Roadmap metadata are complete.
-
-The ChatGPT Alpha validation Issue remains open until real sanitized evidence
-exists. The final MVP Issue must not be closed merely because synthetic tests
-pass.
-
-## Failure handling
-
-- CI failure: fix the source branch or Pull Request; do not promote.
-- Alpha compatibility failure: record the format observation and add a
-  minimal synthetic regression fixture on `develop`, then promote again.
-- Beta regression: return the fix to `develop`, repeat Alpha validation if the
-  provider contract changed, and recut Beta.
-- Release workflow rejection: inspect branch ancestry, version/tag equality,
-  and CI before creating a new tag.
+- Promote only reviewed, coherent candidates; do not merge all of `develop`
+  into `alpha` just to synchronize documentation.
+- If an Alpha validation finds a defect, add a synthetic regression test on
+  `develop`, fix the implementation, then promote the corrected candidate.
+- If candidate instructions or acceptance criteria change, update the
+  candidate-specific documentation on `alpha` and preserve the evidence
+  associated with that candidate.
+- A Beta regression returns to `develop`; re-run the relevant Alpha gate
+  before recutting the candidate.
+- Never cherry-pick a document into `main` or `beta` if it depends on code,
+  tests, configuration, or procedures that do not exist on that destination.
