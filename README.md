@@ -11,6 +11,12 @@ Rellune is a local-first, privacy-aware, provider-independent AI conversation ar
 ![Local-first Rellune architecture from provider adapters to SQLite and FTS5](docs/assets/architecture-overview.svg)
 *Figure: Placeholder for the Rellune architecture diagram; replace this SVG with a final diagram while preserving the alt text.*
 
+## Product vision and long-term capabilities
+
+The [Product Vision and Capability Catalog](docs/product/PRODUCT-VISION-AND-CAPABILITY-CATALOG.md) describes the broader direction beyond the current MVP: provider-independent AI conversation management, knowledge extraction, context portability, optional cloud and S3-compatible storage, integrations, and the contributor ecosystem. Its proposals do not change the current MVP scope.
+
+Have a product or technical idea? [Submit an idea](https://github.com/totalbrain/rellune/issues/new?template=idea.yml) or start a [GitHub Discussion](https://github.com/totalbrain/rellune/discussions). Proposals are triaged and tracked; submission does not guarantee acceptance or implementation.
+
 ## MVP target
 
 The first release focuses on importing conversation exports from ChatGPT and Grok, normalizing them into a common model, and making the archive searchable and easy to browse.
@@ -28,7 +34,10 @@ The planned MVP should establish a durable foundation for:
 ```text
 docs/
   product/
+    VISION.md
+    CAPABILITY.md
     Product-Definition.md
+    PRODUCT-VISION-AND-CAPABILITY-CATALOG.md
   architecture/
     System-Architecture.md
     Canonical-Data-Model.md
@@ -54,7 +63,12 @@ duplicate, warning, and round-trip validation gate.
 
 Initial providers: ChatGPT and Grok.
 
-See [Product Definition](docs/product/Product-Definition.md) for the current scope and [Product & Engineering Handoff](docs/product-handoff.md) for the initial handoff.
+Product documentation:
+
+- [Product Vision](docs/product/VISION.md) — strategic direction and principles.
+- [Capability Catalog](docs/product/CAPABILITY.md) — capability definitions, status, and dependencies.
+- [Product Definition](docs/product/Product-Definition.md) — authoritative current MVP scope.
+- [Product & Engineering Handoff](docs/product-handoff.md) — initial handoff.
 See [Stage 5 — Technology and runtime architecture](docs/development/Stage-5-Technology-and-Runtime-Architecture.md)
 for the selected local SQLite/FTS5 runtime and implementation boundaries.
 See [Stage 6 — Development plan](docs/development/Stage-6-Development-Plan.md)
@@ -75,7 +89,7 @@ The `rellune_importer` package implements the import/normalization boundary desc
 `docs/architecture/Import-Export-Architecture.md`:
 
 - `ChatGPTAdapter` and `GrokAdapter` keep provider parsing separate from the canonical model.
-- `ReferenceFixtureAdapter` provides a provider-neutral reference target for development and regression tests; `VirtualProviderAdapter` remains a compatibility alias.
+- `VirtualProviderAdapter` provides a provider-neutral reference target for development and regression tests.
 - `ImportPipeline` computes an input fingerprint, assigns an import run identity, processes records incrementally, and returns actionable summaries.
 - Source identifiers, source records, unknown roles/content, and mapping warnings are preserved as provenance/extensions rather than silently discarded.
 - Conversation-level duplicate detection makes re-importing the same provider archive safe.
@@ -124,6 +138,30 @@ next milestone is real-export validation; only after that gate passes should
 API/UI productization, provider expansion, and knowledge features be treated as
 post-MVP work. MCP/A2A and hosted multi-tenancy remain outside the MVP until an
 ADR changes that boundary.
+
+## **Windows one-click installation**
+
+> **The recommended Windows installation is one-click:**
+>
+> 1. Open the latest GitHub Release.
+> 2. Download `Rellune-*-Windows-x64-Setup.exe`.
+> 3. **Double-click the `.exe` and follow the installer.**
+>
+> **No separate Python installation is required.** The installer includes the
+> Python runtime, installs Rellune for the current Windows user, and creates a
+> Start Menu shortcut for the CLI help. A SHA-256 checksum file is published
+> next to the installer for local integrity verification.
+
+After installation, run Rellune from a terminal with commands such as
+`rellune --database archive.sqlite3 search "keyword"`. The installer packages
+the current CLI; a graphical user interface is not part of this Alpha preview.
+
+For maintainers building locally, install Inno Setup 6 and run:
+
+```powershell
+python -m pip install pyinstaller
+.\scripts\windows\build-installer.ps1
+```
 
 ## GitHub project bootstrap
 

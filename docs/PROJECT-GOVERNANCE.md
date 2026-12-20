@@ -1,5 +1,16 @@
 # Project governance
 
+## Product document hierarchy
+
+- `docs/product/VISION.md` defines strategic intent, user value, and non-negotiable principles.
+- `docs/product/CAPABILITY.md` is the canonical capability catalog, including status and dependencies.
+- `docs/product/Product-Definition.md` remains authoritative for current product and MVP scope.
+- Accepted ADRs remain authoritative for technical decisions.
+- GitHub Issues and the Rellune Project board track proposals and executable work.
+- Roadmaps summarize sequencing; changelog/releases record shipped behavior.
+
+A VISION or CAPABILITY label is a classification, not an approval, priority, or release commitment.
+
 ## GitHub Project
 
 The intended `Rellune Project` board is the source of truth for planned work.
@@ -19,12 +30,19 @@ classification.
 
 ## Issue taxonomy
 
+- `VISION` — strategic product direction, principles, positioning, or long-term product boundary.
+- `CAPABILITY` — a defined user-visible or system capability, feature concept, or capability change.
+- `idea` — raw, untriaged product/technical proposal; add VISION or CAPABILITY after triage.
 - `type:feature`, `type:bug`, `type:task`, `type:docs`, `type:security`
 - `area:import`, `area:persistence`, `area:search`, `area:organization`,
   `area:export`, `area:privacy`, `area:cli`, `area:ci`
 - `priority:P0`, `priority:P1`, `priority:P2`, `priority:P3`
-- `stage:7`, `stage:8`, `stage:9`, `stage:10`
+- `stage:7.1`, `stage:8`, `stage:9`, `stage:10`
 - `good first issue`, `help wanted`, `needs decision`
+
+Use VISION and CAPABILITY independently. An issue may carry both only when it
+genuinely changes strategic direction and defines a concrete capability.
+Labels must not duplicate GitHub Project workflow status.
 
 ## Decision policy
 
