@@ -54,7 +54,7 @@ duplicate, warning, and round-trip validation gate.
 
 Initial providers: ChatGPT and Grok.
 
-See [Product Definition](docs/product/Product-Definition.md) for the current scope and [Product & Engineering Handoff](docs/product-handoff.md) for the initial handoff.
+Product documentation:\n\n- [Product Vision](docs/product/VISION.md) — strategic direction and principles.\n- [Capability Catalog](docs/product/CAPABILITY.md) — capability definitions, status, and dependencies.\n- [Product Definition](docs/product/Product-Definition.md) — authoritative current MVP scope.\n- [Product & Engineering Handoff](docs/product-handoff.md) — initial handoff.
 See [Stage 5 — Technology and runtime architecture](docs/development/Stage-5-Technology-and-Runtime-Architecture.md)
 for the selected local SQLite/FTS5 runtime and implementation boundaries.
 See [Stage 6 — Development plan](docs/development/Stage-6-Development-Plan.md)
