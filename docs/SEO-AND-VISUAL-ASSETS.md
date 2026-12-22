@@ -17,14 +17,14 @@ and answer systems that build references from public technical content.
 ## Image placeholders
 
 These assets are intentional placeholders. Replace them with a diagram,
-screenshot, or generated illustration while keeping the filename and meaning:
+screenshot, or generated illustration using the target paths and meanings below:
 
 | Placeholder | Replacement | Alt-text meaning |
 |---|---|---|
 | `docs/assets/architecture-overview.svg` | System/data-flow diagram | Local-first Rellune architecture from adapters to SQLite and FTS5 |
 | `docs/assets/canonical-model.svg` | Entity relationship diagram | Rellune canonical conversation, message, provenance, project, and tag model |
 | `docs/assets/project-workflow.svg` | GitHub Project Kanban screenshot | Rellune Project workflow from backlog through release |
-| `docs/assets/import-search-flow.svg` | CLI/UI flow illustration | Rellune import, normalize, search, browse, export, and backup flow |
+| `docs/assets/diagrams/archive-workflow.svg` | Archive workflow diagram | Rellune import, normalize, search, browse, export, and backup flow |
 
 Use alt text and a caption:
 
