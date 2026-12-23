@@ -4,6 +4,7 @@ import hashlib
 import os
 import sqlite3
 import tempfile
+import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -86,20 +87,22 @@ class ArchiveBackupService:
         )
 
     @staticmethod
-    def _temporary_path(parent: Path, prefix: str) -> Path:
-        descriptor, name = tempfile.mkstemp(prefix=prefix, suffix=".sqlite3.tmp", dir=parent)
-        os.close(descriptor)
-        path = Path(name)
-        path.unlink()
-        return path
+    def _temporary_directory(parent: Path, prefix: str) -> Path:
+        # Keep the temporary archive inside a private directory while SQLite writes it.
+        return Path(tempfile.mkdtemp(prefix=prefix, dir=parent))
 
     @staticmethod
     def _publish_without_overwrite(temporary: Path, destination: Path) -> None:
         if destination.exists() or destination.is_symlink():
             raise FileExistsError(destination)
+        # Restrict permissions before making the archive visible at its final path.
+        try:
+            os.chmod(temporary, 0o600)
+        except OSError:
+            # Windows ACLs, rather than POSIX mode bits, govern access there.
+            pass
         # A hard link is an atomic, no-clobber publication on the same filesystem.
         os.link(temporary, destination)
-        temporary.unlink()
 
     @classmethod
     def create_backup(cls, repository: SQLiteRepository, destination: str | Path) -> BackupVerification:
@@ -108,7 +111,8 @@ class ArchiveBackupService:
         if target.exists() or target.is_symlink():
             raise FileExistsError(target)
 
-        temporary = cls._temporary_path(target.parent, ".rellune-backup-")
+        temporary_dir = cls._temporary_directory(target.parent, ".rellune-backup-")
+        temporary = temporary_dir / "archive.sqlite3"
         try:
             repository.backup(temporary)
             report = cls.verify(temporary)
@@ -117,8 +121,7 @@ class ArchiveBackupService:
             cls._publish_without_overwrite(temporary, target)
             return cls.verify(target)
         finally:
-            if temporary.exists():
-                temporary.unlink()
+            shutil.rmtree(temporary_dir, ignore_errors=True)
 
     @classmethod
     def restore(cls, source: str | Path, destination: str | Path) -> BackupVerification:
@@ -132,7 +135,8 @@ class ArchiveBackupService:
         if target.exists() or target.is_symlink():
             raise FileExistsError(target)
 
-        temporary = cls._temporary_path(target.parent, ".rellune-restore-")
+        temporary_dir = cls._temporary_directory(target.parent, ".rellune-restore-")
+        temporary = temporary_dir / "archive.sqlite3"
         source_connection = None
         destination_connection = None
         try:
