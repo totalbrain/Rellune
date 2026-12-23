@@ -393,7 +393,7 @@ independent documentation changes.
 
 Recommended Project views:
 
-1. **Workflow (Board):** grouped by Status; show Priority, Type, Area, Stage, Assignee, and Milestone.
+1. **Workflow (Board):** grouped by Workflow Status; show Priority, Type, Area, Stage, Assignee, and Milestone.
 2. **Backlog (Table):** exclude Done and Won't Do; sort by Priority, Stage, and Milestone.
 3. **Roadmap:** organize by Milestone/target window; do not use it as a substitute for release gates.
 4. **Blocked & Review (Table):** show blocker, dependency owner, last update, and linked PR.
@@ -417,7 +417,7 @@ decisions.
 
 Permitted candidates, after testing on non-critical Issues:
 
-- Add new Issues to the Project with Status Inbox.
+- Add new Issues to the Project with Workflow Status Inbox.
 - Set In Review when a linked PR is ready for review; a Draft PR is not review-ready.
 - Flag stale Blocked items and request a blocker/next-action update.
 - On PR merge, suggest Validation or Done only when the Issue's criteria make that transition deterministic; otherwise require maintainer confirmation.
@@ -445,7 +445,7 @@ and authorization remain maintainer responsibilities.
 ## 15. Adoption and configuration status
 
 This workflow extends the existing governance policy; it does not assert that
-the live GitHub Project already has these Status options, views, fields, or
+the live GitHub Project already has these Workflow Status options, views, fields, or
 automations. Adoption must be performed and verified separately:
 
 1. Approve this policy through the normal PR process.
