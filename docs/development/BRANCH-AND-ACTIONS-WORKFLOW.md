@@ -141,10 +141,10 @@ regression fixtures.
 
 ## Project work-item execution procedure
 
-The canonical Status definitions, allowed transitions, Definition of Ready,
+The canonical Workflow Status definitions, allowed transitions, Definition of Ready,
 Definition of Done, WIP limits, and release gates are maintained in
 [Branch and Documentation Governance](BRANCH-AND-DOCUMENTATION-GOVERNANCE.md),
-Sections 10–15. Follow that policy when updating the GitHub Project.
+Sections 10–15. Follow that policy when updating the GitHub Project's Workflow Status field.
 
 Operational sequence:
 
