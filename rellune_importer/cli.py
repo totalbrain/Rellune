@@ -122,6 +122,11 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.command == "verify-backup":
+        report = ApplicationServices.verify_backup(args.path)
+        print(json.dumps(asdict(report), ensure_ascii=False, sort_keys=True))
+        return 0 if report.valid else 1
+
     repository = _repository(args)
     services = ApplicationServices(repository, include_reference=True)
     try:
@@ -173,10 +178,6 @@ def main(argv: list[str] | None = None) -> int:
             return 0 if report.valid else 1
         if args.command == "restore":
             report = services.restore_backup(args.source, args.output)
-            print(json.dumps(asdict(report), ensure_ascii=False, sort_keys=True))
-            return 0 if report.valid else 1
-        if args.command == "verify-backup":
-            report = services.verify_backup(args.path)
             print(json.dumps(asdict(report), ensure_ascii=False, sort_keys=True))
             return 0 if report.valid else 1
         if args.command == "retain":
