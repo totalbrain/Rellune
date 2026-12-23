@@ -178,3 +178,281 @@ have been applied. Verify the actual GitHub settings after running it.
 - `beta` -> `main` is an explicit approved release promotion.
 - Never use branch synchronization as a substitute for review or candidate
   acceptance.
+
+
+## 10. Project management workflow
+
+This section extends the branch and documentation policy with the authoritative
+work-item lifecycle used by the Rellune GitHub Project. The Project board is
+the operational view; Issues define work and acceptance criteria; Pull
+Requests record proposed changes and review; managed branches and release
+evidence control candidate promotion. None of these surfaces replaces another.
+
+### 10.1 Work item types
+
+Use the smallest independently trackable unit:
+
+- **Epic / Initiative:** A broad outcome decomposed into linked Issues.
+- **Feature:** A capability or user outcome.
+- **Task:** A bounded engineering, research, documentation, or operational unit.
+- **Bug:** A defect with observed and expected behavior.
+- **Spike / Investigation:** Time-bounded uncertainty reduction whose output is findings, a decision, prototype, benchmark, or follow-up Issues.
+- **Documentation:** A change to product, architecture, process, policy, runbook, or contributor guidance.
+- **Chore:** Maintenance, tooling, dependency, or repository housekeeping.
+
+Record dependencies as Issue links. Use Milestones for delivery goals or roadmap stages. Continue using the repository's existing label taxonomy (`type:*`, `area:*`, `priority:*`, and `stage:*`) as the source for classification; do not duplicate labels as Project fields unless a specific view or automation requires it.
+
+### 10.2 Canonical Status definitions
+
+The following Status values describe the state of a work item, not the release stage.
+
+| Status | Definition | Entry / exit rule |
+|---|---|---|
+| **Inbox** | Newly captured, not yet assessed | Enter when a new Issue is added. Exit to Triage. |
+| **Triage** | Assessing scope, value, type, priority, risk, ownership, and destination | Exit to Backlog, Ready, or Won't Do. |
+| **Backlog** | Accepted work that is not yet ready or scheduled for execution | Exit to Ready when refined; return to Triage if its validity or scope is unclear. |
+| **Ready** | Understood, sufficiently specified, and unblocked | Enter only after applicable Definition of Ready checks pass. Exit to In Progress or back to Backlog if assumptions/dependencies change. |
+| **In Progress** | Active investigation, design, implementation, or documentation | Exit to Blocked, In Review, or Backlog. |
+| **Blocked** | Cannot make meaningful progress due to a concrete dependency, decision, access, environment, or prerequisite | Record blocker, dependency owner, impact, and next action/review point. Return to the previous active state, normally In Progress, when unblocked. |
+| **In Review** | A proposed change or substantial artifact is awaiting review | Enter when a PR is ready for review or an artifact is submitted. Return to In Progress for requested changes; proceed to Validation when review is complete. |
+| **Validation** | Review-approved or merged work is being checked against acceptance criteria and relevant risks | Return to In Progress on failure; move to Done only when evidence satisfies the DoD. |
+| **Done** | Issue acceptance criteria and applicable Definition of Done are satisfied | Requires linked evidence. A merged PR or branch promotion alone is insufficient. Reopen only with an explanation and evidence. |
+| **Won't Do** | Explicitly rejected, superseded, duplicate, or no longer justified | Terminal unless the decision is explicitly revisited; record the reason and close using the appropriate GitHub reason. |
+
+Inbox is not Backlog: Inbox is unassessed; Backlog is accepted. Blocked is not a priority. In Review is not Validation. Done is an Issue-level completion state and does not claim that a capability has shipped in `main` or been released.
+
+### 10.3 Allowed transitions
+
+Normal transitions are:
+
+```text
+Inbox -> Triage
+Triage -> Backlog | Ready | Won't Do
+Backlog -> Ready | Triage | Won't Do
+Ready -> In Progress | Backlog | Blocked
+In Progress -> Blocked | In Review | Backlog
+Blocked -> In Progress | Backlog | Won't Do
+In Review -> In Progress | Validation
+Validation -> In Progress | Done
+Done -> In Progress (reopen with explanation)
+```
+
+A state may be skipped only when the omitted activity genuinely does not
+apply; explain non-obvious skips in the Issue. Small documentation-only work
+may move from In Review directly to Done after review and link/consistency
+checks. Documentation changing a contract, security/privacy statement,
+procedure, CI, or automation must undergo the corresponding validation.
+
+When review requests substantive changes, return the item to In Progress.
+When validation fails, return it to In Progress and create or link a defect
+if the failure is independently actionable. Do not leave Blocked without a
+recorded next action. Do not mark Done merely because a PR merged, a branch
+was promoted, or a milestone ended.
+
+### 10.4 Definition of Ready (DoR)
+
+An item may enter Ready only when applicable criteria are satisfied:
+
+- [ ] The problem, opportunity, or required outcome is clear.
+- [ ] Scope and important exclusions are stated.
+- [ ] Type, area, priority, and relevant roadmap stage are identified.
+- [ ] An observable result or decision is described.
+- [ ] Acceptance criteria are testable or reviewable.
+- [ ] Dependencies, assumptions, risks, and known blockers are recorded.
+- [ ] An owner or next decision-maker is identified.
+- [ ] The target branch/destination is consistent with this governance policy.
+
+Additional criteria:
+
+- **Feature / Bug:** distinguish expected from observed behavior; describe user impact, compatibility implications, affected data/schema/API/CLI/provider surfaces, and a test/validation approach.
+- **Documentation / Process:** identify audience and authoritative document; classify impact as descriptive, developer procedure, product contract/behavior, or governance/automation; identify affected code, tests, scripts, templates, CI, or repository settings.
+- **Spike / Investigation:** state the question, decision to be enabled, timebox/stopping condition, and expected output.
+
+If the criteria are not met, keep the item in Triage or Backlog. Do not begin implementation merely to discover basic requirements.
+
+### 10.5 Definition of Done (DoD)
+
+An Issue is Done only when all applicable checks are satisfied and evidence is linked from the Issue or PR:
+
+- [ ] Acceptance criteria are met, or an explicit scope/acceptance change is recorded.
+- [ ] The implementation or requested artifact is present on the correct branch.
+- [ ] Required review is complete, review threads are resolved, and applicable CI checks pass.
+- [ ] Tests are added or updated for behavior that can regress; omissions are justified.
+- [ ] Documentation, examples, and operational instructions match delivered behavior.
+- [ ] Security, privacy, data handling, compatibility, and migration implications are reviewed where applicable.
+- [ ] No required follow-up or unresolved blocker remains; deferred work is tracked in linked Issues.
+- [ ] The Issue links to the merged PR, decision, evidence, or resulting artifact.
+- [ ] Project status, labels, milestone, and linked work accurately reflect the result.
+
+For documentation, additionally verify terminology, links, metadata, commands,
+paths, examples, and cross-references. Claims about implementation must match
+code and the current release. If a process or behavioral change requires code,
+configuration, tests, or permissions, include those changes or explicitly
+record a tracked follow-up and label the behavior as proposed/not implemented.
+
+For engineering work, consider failure and rollback paths, privacy-safe
+diagnostics, migration, backup/restore, retention, compatibility, and
+regression coverage whenever affected.
+
+Rellune may have a single maintainer. Do not invent an independent approval
+requirement that cannot be met. The maintainer must still inspect the complete
+diff, use the relevant checklist, run applicable checks, and record residual
+risk. Independent review can become mandatory when a second qualified
+maintainer is available and branch protection is updated accordingly.
+
+## 11. Release gates
+
+Work-item completion and release authorization are separate decisions. The
+branch sequence remains `develop` -> `alpha` -> `beta` -> `main`, with
+explicit maintainer-controlled promotion.
+
+### Gate A — Merge to develop
+
+- PR targets `develop` from a short-lived branch.
+- Applicable review and product CI pass.
+- Issue acceptance criteria and DoD are met.
+- Follow-up work is linked rather than left as an undocumented comment.
+
+**Result:** accepted integration work on `develop`; not an Alpha or Beta release.
+
+### Gate B — Promote a candidate to alpha
+
+- Candidate scope and included Issues/PRs are declared.
+- The candidate is a coherent, reviewed snapshot from `develop`.
+- Candidate code, required tests/fixtures, and matching validation documentation travel together.
+- Product CI passes on the candidate.
+- Known limitations, provider coverage, and recovery considerations are recorded.
+- The maintainer explicitly authorizes promotion.
+
+**Result:** an Alpha candidate ready for validation. Do not routinely mirror all
+ongoing `develop` documentation to `alpha`.
+
+### Gate C — MVP Beta acceptance
+
+The authoritative readiness work is tracked in
+[Issue #13](https://github.com/totalbrain/rellune/issues/13); the ChatGPT
+validation matrix is tracked in
+[Issue #15](https://github.com/totalbrain/rellune/issues/15).
+
+The gate requires representative sanitized ChatGPT and Grok exports to be
+validated independently. Evidence must cover counts, identities, timestamps,
+roles, branches, content parts, attachments/artifacts, tool metadata,
+unknown-field warnings, provenance, duplicate re-import, rollback, search,
+browse, export, rebuild, migration, backup/restore, retention, and
+deterministic integrity where applicable. Security/privacy checks and
+benchmark thresholds must be recorded. Raw personal exports and private
+content must remain outside GitHub.
+
+The acceptance record must state `ready`, `ready with limitations`, or
+`not ready`. P0 blockers must be resolved or explicitly accepted by the
+authorized maintainer with documented risk. CI success alone cannot satisfy
+this gate.
+
+**Result:** explicit authorization or rejection of the MVP Beta candidate.
+
+### Gate D — Promote to beta
+
+- Gate C has passed and its evidence is linked.
+- Candidate source and tests are promoted deliberately under an approved plan.
+- Version, compatibility, migration/backup notes, known limitations, and rollback plan are documented.
+- Product CI and candidate validation pass on the Beta candidate.
+- The maintainer records authorization.
+
+**Result:** an MVP Beta candidate. The pre-MVP documentation-only boundary on
+`beta` is lifted only through this approved promotion.
+
+### Gate E — Stable release on main
+
+- Beta acceptance criteria are met; release-blocking defects are closed or explicitly dispositioned.
+- Release notes, version, artifacts, provenance/checksums where applicable, installation/upgrade instructions, and support limitations are prepared.
+- Security, privacy, and data-preservation risks are reviewed.
+- Exact source commit and release tag are identified.
+- The maintainer authorizes promotion to `main` and publication.
+
+**Result:** an approved stable release. A tag or successful workflow run is
+not, by itself, release authorization.
+
+## 12. Priority, WIP, and Project views
+
+Keep the existing priority labels as the source of priority:
+
+- **P0 — Immediate:** blocks the MVP gate or creates critical security/data-loss risk.
+- **P1 — Next:** required for the next planned milestone or materially reduces release risk.
+- **P2 — Planned:** valuable but not required for the immediate gate.
+- **P3 — Later:** low urgency or deferred.
+
+Priority and Status are independent. A P0 item can be Blocked; a P2 item may
+be In Progress only when the trade-off is intentional.
+
+For the current solo-maintainer operating model, use a soft WIP limit of two
+active implementation/investigation Issues in In Progress, excluding items
+that are genuinely waiting in Blocked. Aim for no more than one item awaiting
+the maintainer's review at a time. These are operating limits, not enforced
+GitHub constraints; document exceptions for urgent P0 work or small,
+independent documentation changes.
+
+Recommended Project views:
+
+1. **Workflow (Board):** grouped by Status; show Priority, Type, Area, Stage, Assignee, and Milestone.
+2. **Backlog (Table):** exclude Done and Won't Do; sort by Priority, Stage, and Milestone.
+3. **Roadmap:** organize by Milestone/target window; do not use it as a substitute for release gates.
+4. **Blocked & Review (Table):** show blocker, dependency owner, last update, and linked PR.
+5. **Release Readiness (Table):** show candidate milestone, gate evidence, and unresolved P0/P1 items.
+
+Use existing labels for Priority, Type, Area, and Stage. Add Project fields
+only when they hold information not reliably represented by labels,
+milestones, assignees, or linked PRs. Do not make Start Date, Target Date,
+Target Branch, or Blocker Owner mandatory until their maintenance value is
+demonstrated.
+
+The canonical status vocabulary remains explicit even if the Board view
+groups or hides low-activity states. Inbox and Triage may be reviewed together
+as a triage lane, but Backlog, Ready, In Progress, In Review, and Validation
+must not collapse into a generic Open state.
+
+## 13. Project automation boundaries
+
+Automation may reduce clerical work but must not make acceptance or release
+decisions.
+
+Permitted candidates, after testing on non-critical Issues:
+
+- Add new Issues to the Project with Status Inbox.
+- Set In Review when a linked PR is ready for review; a Draft PR is not review-ready.
+- Flag stale Blocked items and request a blocker/next-action update.
+- On PR merge, suggest Validation or Done only when the Issue's criteria make that transition deterministic; otherwise require maintainer confirmation.
+- Synchronize closed Issues with Done or Won't Do only when the close reason is unambiguous.
+
+Never automate branch promotion, MVP acceptance, or release publication based
+solely on a label, status, tag, PR merge, or CI result. Never mark an Issue
+Done while required evidence or linked work remains incomplete. Never move an
+item out of Blocked without evidence that its blocker is removed.
+
+Any automation change is governance/automation work and must be reviewed
+against the actual workflow files, permissions, repository settings, and
+security implications—not merely documented as prose.
+
+## 14. Contributor and AI-agent workflow obligations
+
+Contributors and AI coding agents must read the relevant product, architecture,
+and governance documents; work from a short-lived branch based on current
+`develop`; keep PR scope aligned with its Issue; update the Project when the
+real work state changes; record blockers and assumptions; and distinguish
+implemented behavior from proposals. They must not claim a test, review,
+validation, merge, or release occurred without evidence. Release promotion
+and authorization remain maintainer responsibilities.
+
+## 15. Adoption and configuration status
+
+This workflow extends the existing governance policy; it does not assert that
+the live GitHub Project already has these Status options, views, fields, or
+automations. Adoption must be performed and verified separately:
+
+1. Approve this policy through the normal PR process.
+2. Configure the Project Status options and the Workflow, Backlog, and Release Readiness views.
+3. Map existing Issues to the canonical statuses without changing their meaning or closing work prematurely.
+4. Add low-risk automations incrementally and verify them on test Issues.
+5. Capture a real Board screenshot only after the live Project reflects the approved configuration.
+
+Until configuration is verified, distinguish **documented policy** from
+**implemented Project settings** in status reports and screenshots.
