@@ -103,3 +103,18 @@ documentation, privacy impact, migration impact, automation impact, and
 Issue/Project status have been reviewed together. A documentation change that
 changes engineering behavior is not complete merely because the Markdown
 file was edited.
+
+
+## Project work-item governance
+
+The GitHub Project work-item lifecycle (Status definitions, transition rules,
+Definition of Ready, Definition of Done, WIP limits, and release gates) is
+defined in
+[Branch and Documentation Governance](development/BRANCH-AND-DOCUMENTATION-GOVERNANCE.md),
+Sections 10–15. The operational Issue-to-PR procedure is summarized in
+[Branch and Actions Workflow](development/BRANCH-AND-ACTIONS-WORKFLOW.md).
+
+Project Status describes the state of an Issue; branch names describe the
+candidate/release lifecycle. Do not conflate the two. Closing an Issue or
+merging a PR does not independently authorize Alpha/Beta promotion or a
+stable release.
