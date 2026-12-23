@@ -58,7 +58,7 @@ Stages are capability gates, not promises to ship every feature. A stage may be 
 
 - Complete the cross-provider gate in [Issue #13](https://github.com/totalbrain/Rellune/issues/13).
 - Complete ChatGPT evidence in [Issue #15](https://github.com/totalbrain/Rellune/issues/15) and independently validate Grok.
-- Close adapter contract and compatibility gaps tracked in [#8](https://github.com/totalbrain/Rellune/issues/8) and [#19](https://github.com/totalbrain/Rellune/issues/19).
+- Close adapter contract and compatibility gaps tracked in [#8](https://github.com/totalbrain/Rellune/issues/8) and [[ #19 ](https://github.com/totalbrain/Rellune/issues/19)](https://github.com/totalbrain/Rellune/issues/19).
 - Establish reproducible benchmark thresholds through [#11](https://github.com/totalbrain/Rellune/issues/11).
 - Verify archive integrity, deterministic export, migration, backup/restore, deletion, retention, logs, and privacy.
 - Complete clean-install, CLI usability, operator documentation, and defect triage.
@@ -76,7 +76,7 @@ Candidate capabilities:
 - Conversation reader with branch navigation, content-part rendering, attachment/artifact references, and source metadata.
 - Organization: projects, tags, collections, saved views, bookmarks, notes, bulk actions, and safe deletion.
 - Incremental/snapshot import with duplicate-safe reconciliation, resumability where feasible, and import diff reports.
-- Archive Health & Preservation Audit (related to [#18](https://github.com/totalbrain/Rellune/issues/18)).
+- Archive Health & Preservation Audit (related to [[ #18 ](https://github.com/totalbrain/Rellune/issues/18)](https://github.com/totalbrain/Rellune/issues/18)).
 - Versioned portable archive format, loss report, integrity manifest, and restore verification.
 - Multi-archive/account boundaries where the data model and UX justify them.
 - Accessibility, keyboard navigation, localization readiness, and clear empty/error/loading states.
@@ -184,35 +184,35 @@ gantt
     todayMarker off
 
     section MVP Gate
-    Real-provider validation and release decision :mvp, 2026-12-28, 2027-02-22
+    Real-provider validation and release decision :mvp, 2026-12-28, 56d
 
     section V1 — Unified Archive
-    Product discovery and UX validation :v1a, 2027-02-23, 2027-03-20
-    UX shell and daily archive workflows :v1b, 2027-03-21, 2027-04-30
-    Search, organization, diagnostics and portability :v1c, 2027-04-01, 2027-06-15
-    V1 hardening and usability gate :v1d, 2027-06-16, 2027-06-30
+    Product discovery and UX validation :v1a, 2027-02-23, 26d
+    UX shell and daily archive workflows :v1b, 2027-03-21, 41d
+    Search, organization, diagnostics and portability :v1c, 2027-04-01, 76d
+    V1 hardening and usability gate :v1d, 2027-06-16, 15d
 
     section V1.5 — Context Handoff
-    Context package contract and threat model :h1, 2027-07-01, 2027-07-31
-    Preview, selection and token-budget engine :h2, 2027-08-01, 2027-09-15
-    Provider handoff experiments and evaluation :h3, 2027-09-16, 2027-10-15
+    Context package contract and threat model :h1, 2027-07-01, 31d
+    Preview, selection and token-budget engine :h2, 2027-08-01, 46d
+    Provider handoff experiments and evaluation :h3, 2027-09-16, 30d
 
     section V2 — Knowledge
-    Knowledge schema and evaluation set :k1, 2027-10-16, 2027-11-15
-    Extraction, provenance and review workflows :k2, 2027-11-16, 2028-02-15
-    Decision/project memory and correction lifecycle :k3, 2028-02-16, 2028-03-31
+    Knowledge schema and evaluation set :k1, 2027-10-16, 31d
+    Extraction, provenance and review workflows :k2, 2027-11-16, 92d
+    Decision/project memory and correction lifecycle :k3, 2028-02-16, 45d
 
     section V2.5 — Context Intelligence
-    Hybrid retrieval evaluation :r1, 2028-04-01, 2028-05-15
-    Ranking, compression and context quality :r2, 2028-05-16, 2028-07-15
+    Hybrid retrieval evaluation :r1, 2028-04-01, 45d
+    Ranking, compression and context quality :r2, 2028-05-16, 61d
 
     section V3 — Developer Platform
-    Local API contracts and permissions :p1, 2028-07-16, 2028-09-15
-    SDK and first authorized integrations :p2, 2028-09-16, 2028-11-30
+    Local API contracts and permissions :p1, 2028-07-16, 62d
+    SDK and first authorized integrations :p2, 2028-09-16, 76d
 
     section V3.5 — Teams
-    Customer discovery and security architecture :e1, 2028-12-01, 2029-01-31
-    Team workspace pilot and operational readiness :e2, 2029-02-01, 2029-05-31
+    Customer discovery and security architecture :e1, 2028-12-01, 62d
+    Team workspace pilot and operational readiness :e2, 2029-02-01, 120d
 ```
 
 ### Replanning rules
@@ -318,11 +318,11 @@ Create or maintain one epic per independently deliverable outcome. These are pro
 
 | Epic | Proposed outcome | Dependencies |
 |---|---|---|
-| E0 — MVP Acceptance | Validated initial product and release decision | #13, #15, #8, #11, #18, #19 |
+| E0 — MVP Acceptance | Validated initial product and release decision | #13, #15, #8, #11, [ #18 ](https://github.com/totalbrain/Rellune/issues/18), [ #19 ](https://github.com/totalbrain/Rellune/issues/19) |
 | E1 — V1 Product UX | Daily-use local product workflows and accessible UI | E0; user research |
 | E2 — Search & Organization | High-quality search, filters, saved views, notes, collections | E0, E1 |
-| E3 — Import Intelligence | Incremental imports, snapshot diff, resumability, drift diagnostics | E0, #17, #19 |
-| E4 — Archive Trust | Integrity audit, portable archive, restore and deletion assurance | E0, #18 |
+| E3 — Import Intelligence | Incremental imports, snapshot diff, resumability, drift diagnostics | E0, #17, [ #19 ](https://github.com/totalbrain/Rellune/issues/19) |
+| E4 — Archive Trust | Integrity audit, portable archive, restore and deletion assurance | E0, [ #18 ](https://github.com/totalbrain/Rellune/issues/18) |
 | E5 — Context Portability | Context package, preview, token budget, handoff | E1, E2, security design |
 | E6 — Personal Knowledge | Source-linked facts, topics, decisions, project memory | E4, E5, evaluation data |
 | E7 — Context Intelligence | Hybrid retrieval, ranking, compression, context evaluation | E2, E6 |
@@ -360,7 +360,16 @@ No phase is accepted solely because all planned features were coded. Require use
 6. Create a versioned milestone plan and Gantt baseline after capacity and dependencies are known.
 7. Implement one short-lived feature branch and PR at a time; run focused tests and report exact results.
 
-## 14. Related sources of truth
+## 14. Tracking epics created
+
+- [#27 — V1.5 Context Portability](https://github.com/totalbrain/Rellune/issues/27)
+- [#28 — V2.5 Intelligent Retrieval](https://github.com/totalbrain/Rellune/issues/28)
+- [#29 — V3 Developer Platform](https://github.com/totalbrain/Rellune/issues/29)
+- [#30 — V3.5 Team & Enterprise](https://github.com/totalbrain/Rellune/issues/30)
+- [#31 — V1 Daily-use Archive Product](https://github.com/totalbrain/Rellune/issues/31)
+- [#32 — V2 Personal Knowledge](https://github.com/totalbrain/Rellune/issues/32)
+
+## 15. Related sources of truth
 
 - [Product Vision](VISION.md)
 - [Capability Catalog](CAPABILITY.md)
