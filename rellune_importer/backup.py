@@ -161,5 +161,4 @@ class ArchiveBackupService:
                 destination_connection.close()
             if source_connection is not None:
                 source_connection.close()
-            if temporary.exists():
-                temporary.unlink()
+            shutil.rmtree(temporary_dir, ignore_errors=True)
