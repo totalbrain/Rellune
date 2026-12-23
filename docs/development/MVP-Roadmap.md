@@ -90,19 +90,37 @@ and Grok exports is still open; see [Real export validation](REAL-EXPORT-VALIDAT
 
 MCP and A2A remain outside the executable MVP unless the scope is explicitly changed through an ADR.
 
-## 8. Stage 8 — Product MVP
+## 8. Stage 8 — Local Product Surface
 
-**Target:** Turn the stable local core into a usable product surface.
+**Target:** Turn the stable local core into a usable product surface without
+expanding the MVP runtime boundary.
 
-- Add an in-process application API and a small local HTTP API.
-- Add a minimal UI for import, search, browse, project/tag, export, and delete.
-- Surface warnings, provenance, migration state, and retention state.
-- Support multiple local archives and explicit account selection.
-- Improve backup/restore UX and document backup rotation.
+- Expose stable **in-process application-service contracts** for import,
+  search, browse, organize, export, delete, validate, backup, and restore.
+- Add a minimal local UI that calls application services; keep provider
+  adapters and persistence behind those service boundaries.
+- Surface warnings, provenance, migration state, retention state, and
+  actionable failures.
+- Keep the initial MVP archive/account boundary explicit and documented.
+- Improve backup/restore workflows, verification reports, and backup rotation
+  documentation without enabling retention silently.
 
-Acceptance criteria: a new user can install the package, import a sanitized
-ChatGPT or Grok export, search and organize it, export it, and restore it from
-backup without reading internal Python APIs.
+**Explicit MVP exclusion:** no public HTTP API, network listener, hosted
+database, MCP/A2A service, or remote integration is required. This follows
+[ADR-007](../decisions/ADR-007-MVP-Local-Runtime.md). A local HTTP adapter may
+be reconsidered only through a separate product decision and ADR after a
+validated use case.
+
+Multiple local archives and explicit account selection are a **V1** capability,
+not a prerequisite for the initial MVP. Track this work in
+[Issue #6](https://github.com/totalbrain/Rellune/issues/6) and the
+[ V1 product epic #31 ](https://github.com/totalbrain/Rellune/issues/31).
+
+Acceptance criteria: a new user can install the local application, import a
+sanitized ChatGPT or Grok export, search and organize it, export it, and verify
+a restore from backup through the supported local product interface without
+importing internal Python modules. The MVP release gate still requires the
+real-export validation in Issue #13.
 
 ## 9. Stage 9 — Provider expansion
 
