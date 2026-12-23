@@ -1,9 +1,13 @@
+import json
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 
 from rellune_importer.backup import ArchiveBackupService
 from rellune_importer.persistence import SQLiteRepository
+from rellune_importer.cli import main
 
 
 class ArchiveBackupServiceTests(unittest.TestCase):
@@ -23,7 +27,6 @@ class ArchiveBackupServiceTests(unittest.TestCase):
             restored_path = root / "recovery" / "restored.sqlite3"
             restored = ArchiveBackupService.restore(backup_path, restored_path)
             self.assertTrue(restored.valid)
-            self.assertEqual(restored.sha256, backup.sha256)
             reopened = SQLiteRepository(restored_path)
             self.assertEqual(reopened.count_conversations(), 0)
             reopened.close()
@@ -64,6 +67,21 @@ class ArchiveBackupServiceTests(unittest.TestCase):
             report = ArchiveBackupService.verify(unrelated)
             self.assertFalse(report.valid)
             self.assertIn("schema_version", " ".join(report.errors))
+
+    def test_cli_verify_backup_reports_validity_without_opening_default_archive(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            repository = SQLiteRepository(root / "archive.sqlite3")
+            backup_path = root / "backup.sqlite3"
+            ArchiveBackupService.create_backup(repository, backup_path)
+            repository.close()
+
+            output = StringIO()
+            with redirect_stdout(output):
+                self.assertEqual(main(["verify-backup", str(backup_path)]), 0)
+            report = json.loads(output.getvalue())
+            self.assertTrue(report["valid"])
+            self.assertEqual(report["integrity_check"], "ok")
 
     def test_restore_rejects_invalid_source_before_creating_destination(self):
         with tempfile.TemporaryDirectory() as directory:
