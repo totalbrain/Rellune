@@ -7,11 +7,8 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
-from .pipeline import ImportPipeline
 from .persistence import SQLiteRepository
-from .search import SearchService
-from .organization import OrganizationService
-from .exporting import export_json
+from .application import ApplicationServices
 
 
 def _read_json(path: str) -> Any:
@@ -124,65 +121,66 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     repository = _repository(args)
+    services = ApplicationServices(repository, include_reference=True)
     try:
         if args.command == "import":
-            summary = ImportPipeline(repository=repository, include_reference=args.provider == "virtual").import_document(
+            summary = services.import_document(
                 args.provider, _read_provider_input(args.provider, args.input), input_name=args.input
             )
             print(json.dumps(asdict(summary), ensure_ascii=False, sort_keys=True))
             return 0 if summary.status == "completed" else 1
         if args.command == "search":
-            hits = SearchService(repository).search(
+            hits = services.search(
                 args.query, account_id=args.account, provider=args.provider, limit=args.limit
                 , project=args.project, tag=args.tag
             )
             print(json.dumps([asdict(hit) for hit in hits], ensure_ascii=False, sort_keys=True))
             return 0
         if args.command == "browse":
-            conversation = SearchService(repository).browse_conversation(args.conversation_id)
+            conversation = services.browse(args.conversation_id)
             if conversation is None:
                 print(json.dumps({"error": "conversation not found"}))
                 return 1
             print(json.dumps(asdict(conversation), ensure_ascii=False, sort_keys=True))
             return 0
         if args.command == "rebuild":
-            print(json.dumps({"indexed_messages": SearchService(repository).rebuild()}))
+            print(json.dumps({"indexed_messages": services.rebuild_search_index()}))
             return 0
         if args.command == "project":
-            print(json.dumps({"project_id": OrganizationService(repository).create_project(args.name)}))
+            print(json.dumps({"project_id": services.create_project(args.name)}))
             return 0
         if args.command == "tag":
-            print(json.dumps({"tag_id": OrganizationService(repository).create_tag(args.name)}))
+            print(json.dumps({"tag_id": services.create_tag(args.name)}))
             return 0
         if args.command == "organize":
-            print(json.dumps(OrganizationService(repository).organize(args.conversation_id, project_ids=args.project_id, tag_ids=args.tag_id)))
+            print(json.dumps(services.organize(args.conversation_id, project_ids=args.project_id, tag_ids=args.tag_id)))
             return 0
         if args.command == "export":
-            content = export_json(repository)
+            content = services.export_json()
             if args.output:
                 Path(args.output).write_text(content + "\n", encoding="utf-8")
             else:
                 print(content)
             return 0
         if args.command == "delete":
-            print(json.dumps(repository.delete_data(conversation_id=args.conversation_id)))
+            print(json.dumps(services.delete(conversation_id=args.conversation_id)))
             return 0
         if args.command == "backup":
-            repository.backup(args.output)
+            services.create_backup(args.output)
             print(json.dumps({"backup": args.output}))
             return 0
         if args.command == "restore":
-            SQLiteRepository.restore(args.source, args.output)
+            services.restore_backup(args.source, args.output)
             print(json.dumps({"restored": args.output}))
             return 0
         if args.command == "retain":
             content = Path(args.input).read_bytes()
-            print(json.dumps(repository.retain_source(content), ensure_ascii=False, sort_keys=True))
+            print(json.dumps(services.retain_source(content), ensure_ascii=False, sort_keys=True))
             return 0
         if args.command == "purge-source":
-            print(json.dumps({"purged": repository.purge_source(args.source_ref)}))
+            print(json.dumps({"purged": services.purge_source(args.source_ref)}))
             return 0
-        errors = ImportPipeline(repository=repository).validate()
+        errors = services.validate()
         print(json.dumps({"errors": errors}, ensure_ascii=False, sort_keys=True))
         return 0 if not errors else 1
     finally:
