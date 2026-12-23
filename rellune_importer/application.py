@@ -93,7 +93,7 @@ class ApplicationServices:
             conversation_ids=conversation_ids,
         )
 
-    def delete(self, *, conversation_id: str | None = None, account_id: str | None = None) -> dict:
+    def delete(self, *, conversation_id: str | None = None, account_id: str = "local-account") -> dict:
         return self.repository.delete_data(
             conversation_id=conversation_id,
             account_id=account_id,
