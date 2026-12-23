@@ -137,3 +137,26 @@ regression fixtures.
   before recutting the candidate.
 - Never cherry-pick a document into `main` or `beta` if it depends on code,
   tests, configuration, or procedures that do not exist on that destination.
+
+
+## Project work-item execution procedure
+
+The canonical Workflow Status definitions, allowed transitions, Definition of Ready,
+Definition of Done, WIP limits, and release gates are maintained in
+[Branch and Documentation Governance](BRANCH-AND-DOCUMENTATION-GOVERNANCE.md),
+Sections 10–15. Follow that policy when updating the GitHub Project's Workflow Status field.
+
+Operational sequence:
+
+1. Create or capture an Issue and add it to the Project as **Inbox**.
+2. During **Triage**, classify type/area/priority/stage, clarify scope and acceptance criteria, identify dependencies and owner, and decide whether to accept it.
+3. Move accepted but unrefined work to **Backlog**. Move it to **Ready** only after applicable DoR criteria pass.
+4. Move to **In Progress** when work actually starts. If blocked, record the dependency, owner, impact, and next action before using **Blocked**.
+5. Open a PR targeting `develop`. Keep the Issue in **In Review** only while a submitted change is awaiting review. Return it to In Progress when substantive changes are requested.
+6. After review, move to **Validation** when acceptance checks remain. Move to **Done** only when the Issue's DoD is satisfied and evidence is linked.
+7. Close rejected, duplicate, or superseded work as **Won't Do** with a recorded reason.
+
+Do not infer that a merged PR means a feature has shipped. Candidate promotion
+and releases require the separate gates in the governance policy. Project
+automation may assist with clerical transitions but must not approve
+acceptance, promote branches, or publish releases.
