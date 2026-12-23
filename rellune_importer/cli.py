@@ -12,6 +12,7 @@ from .persistence import SQLiteRepository
 from .search import SearchService
 from .organization import OrganizationService
 from .exporting import export_json
+from .backup import ArchiveBackupService
 
 
 def _read_json(path: str) -> Any:
@@ -114,6 +115,8 @@ def build_parser() -> argparse.ArgumentParser:
     restore_command = commands.add_parser("restore", help="Restore a SQLite backup")
     restore_command.add_argument("source")
     restore_command.add_argument("output")
+    verify_backup_command = commands.add_parser("verify-backup", help="Verify a SQLite archive backup")
+    verify_backup_command.add_argument("path")
     retain_command = commands.add_parser("retain", help="Retain a source file under the managed archive directory")
     retain_command.add_argument("input")
     purge_command = commands.add_parser("purge-source", help="Purge a retained source by reference")
@@ -168,13 +171,17 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(repository.delete_data(conversation_id=args.conversation_id)))
             return 0
         if args.command == "backup":
-            repository.backup(args.output)
-            print(json.dumps({"backup": args.output}))
-            return 0
+            report = ArchiveBackupService.create_backup(repository, args.output)
+            print(json.dumps(asdict(report), ensure_ascii=False, sort_keys=True))
+            return 0 if report.valid else 1
         if args.command == "restore":
-            SQLiteRepository.restore(args.source, args.output)
-            print(json.dumps({"restored": args.output}))
-            return 0
+            report = ArchiveBackupService.restore(args.source, args.output)
+            print(json.dumps(asdict(report), ensure_ascii=False, sort_keys=True))
+            return 0 if report.valid else 1
+        if args.command == "verify-backup":
+            report = ArchiveBackupService.verify(args.path)
+            print(json.dumps(asdict(report), ensure_ascii=False, sort_keys=True))
+            return 0 if report.valid else 1
         if args.command == "retain":
             content = Path(args.input).read_bytes()
             print(json.dumps(repository.retain_source(content), ensure_ascii=False, sort_keys=True))
