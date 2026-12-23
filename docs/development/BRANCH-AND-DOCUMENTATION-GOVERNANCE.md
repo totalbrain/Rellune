@@ -202,11 +202,11 @@ Use the smallest independently trackable unit:
 
 Record dependencies as Issue links. Use Milestones for delivery goals or roadmap stages. Continue using the repository's existing label taxonomy (`type:*`, `area:*`, `priority:*`, and `stage:*`) as the source for classification; do not duplicate labels as Project fields unless a specific view or automation requires it.
 
-### 10.2 Canonical Status definitions
+### 10.2 Canonical Workflow Status definitions
 
-The following Status values describe the state of a work item, not the release stage.
+The following Workflow Status values describe the state of a work item, not the release stage.
 
-| Status | Definition | Entry / exit rule |
+| Workflow Status | Definition | Entry / exit rule |
 |---|---|---|
 | **Inbox** | Newly captured, not yet assessed | Enter when a new Issue is added. Exit to Triage. |
 | **Triage** | Assessing scope, value, type, priority, risk, ownership, and destination | Exit to Backlog, Ready, or Won't Do. |
@@ -381,7 +381,7 @@ Keep the existing priority labels as the source of priority:
 - **P2 — Planned:** valuable but not required for the immediate gate.
 - **P3 — Later:** low urgency or deferred.
 
-Priority and Status are independent. A P0 item can be Blocked; a P2 item may
+Priority and Workflow Status are independent. A P0 item can be Blocked; a P2 item may
 be In Progress only when the trade-off is intentional.
 
 For the current solo-maintainer operating model, use a soft WIP limit of two
@@ -405,7 +405,7 @@ milestones, assignees, or linked PRs. Do not make Start Date, Target Date,
 Target Branch, or Blocker Owner mandatory until their maintenance value is
 demonstrated.
 
-The canonical status vocabulary remains explicit even if the Board view
+The canonical Workflow Status vocabulary remains explicit even if the Board view
 groups or hides low-activity states. Inbox and Triage may be reviewed together
 as a triage lane, but Backlog, Ready, In Progress, In Review, and Validation
 must not collapse into a generic Open state.
@@ -449,7 +449,7 @@ the live GitHub Project already has these Status options, views, fields, or
 automations. Adoption must be performed and verified separately:
 
 1. Approve this policy through the normal PR process.
-2. Configure the Project Status options and the Workflow, Backlog, and Release Readiness views.
+2. Configure the Project Workflow Status options and the Workflow, Backlog, and Release Readiness views.
 3. Map existing Issues to the canonical statuses without changing their meaning or closing work prematurely.
 4. Add low-risk automations incrementally and verify them on test Issues.
 5. Capture a real Board screenshot only after the live Project reflects the approved configuration.
