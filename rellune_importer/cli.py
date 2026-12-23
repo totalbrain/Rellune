@@ -106,11 +106,13 @@ def build_parser() -> argparse.ArgumentParser:
     export_command.add_argument("output", nargs="?", help="Output JSON path; stdout when omitted")
     delete_command = commands.add_parser("delete", help="Permanently delete an account or conversation")
     delete_command.add_argument("--conversation-id")
-    backup_command = commands.add_parser("backup", help="Create a SQLite backup")
+    backup_command = commands.add_parser("backup", help="Create a verified SQLite backup")
     backup_command.add_argument("output")
-    restore_command = commands.add_parser("restore", help="Restore a SQLite backup")
+    restore_command = commands.add_parser("restore", help="Restore a verified SQLite backup")
     restore_command.add_argument("source")
     restore_command.add_argument("output")
+    verify_backup_command = commands.add_parser("verify-backup", help="Verify a SQLite archive backup")
+    verify_backup_command.add_argument("path")
     retain_command = commands.add_parser("retain", help="Retain a source file under the managed archive directory")
     retain_command.add_argument("input")
     purge_command = commands.add_parser("purge-source", help="Purge a retained source by reference")
@@ -131,8 +133,8 @@ def main(argv: list[str] | None = None) -> int:
             return 0 if summary.status == "completed" else 1
         if args.command == "search":
             hits = services.search(
-                args.query, account_id=args.account, provider=args.provider, limit=args.limit
-                , project=args.project, tag=args.tag
+                args.query, account_id=args.account, provider=args.provider, limit=args.limit,
+                project=args.project, tag=args.tag
             )
             print(json.dumps([asdict(hit) for hit in hits], ensure_ascii=False, sort_keys=True))
             return 0
@@ -166,13 +168,17 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(services.delete(conversation_id=args.conversation_id)))
             return 0
         if args.command == "backup":
-            services.create_backup(args.output)
-            print(json.dumps({"backup": args.output}))
-            return 0
+            report = services.create_backup(args.output)
+            print(json.dumps(asdict(report), ensure_ascii=False, sort_keys=True))
+            return 0 if report.valid else 1
         if args.command == "restore":
-            services.restore_backup(args.source, args.output)
-            print(json.dumps({"restored": args.output}))
-            return 0
+            report = services.restore_backup(args.source, args.output)
+            print(json.dumps(asdict(report), ensure_ascii=False, sort_keys=True))
+            return 0 if report.valid else 1
+        if args.command == "verify-backup":
+            report = services.verify_backup(args.path)
+            print(json.dumps(asdict(report), ensure_ascii=False, sort_keys=True))
+            return 0 if report.valid else 1
         if args.command == "retain":
             content = Path(args.input).read_bytes()
             print(json.dumps(services.retain_source(content), ensure_ascii=False, sort_keys=True))

@@ -47,7 +47,7 @@ class ApplicationServicesTests(unittest.TestCase):
         self.assertIn('"archive_format_version": "1.0"', self.services.export_json())
         self.assertEqual(self.services.validate(), [])
 
-    def test_backup_restore_delete_and_retention_are_application_operations(self):
+    def test_verified_backup_restore_delete_and_retention_are_application_operations(self):
         summary = self.services.import_document("grok", {
             "conversations": [{
                 "conversation_id": "app-service-delete",
@@ -58,15 +58,21 @@ class ApplicationServicesTests(unittest.TestCase):
         conversation_id = self.repository.load_archive().conversations[0].local_id
 
         backup_path = self.root / "backup.sqlite3"
-        self.assertEqual(self.services.create_backup(backup_path), {"backup": str(backup_path)})
+        backup_report = self.services.create_backup(backup_path)
+        self.assertTrue(backup_report.valid)
+        self.assertEqual(self.services.verify_backup(backup_path).sha256, backup_report.sha256)
+
         restored_path = self.root / "restored.sqlite3"
-        self.assertEqual(
-            ApplicationServices.restore_backup(backup_path, restored_path),
-            {"restored": str(restored_path)},
-        )
+        restore_report = ApplicationServices.restore_backup(backup_path, restored_path)
+        self.assertTrue(restore_report.valid)
         restored = SQLiteRepository(restored_path)
         self.assertEqual(restored.count_conversations(), 1)
         restored.close()
+
+        with self.assertRaises(FileExistsError):
+            self.services.create_backup(backup_path)
+        with self.assertRaises(FileExistsError):
+            ApplicationServices.restore_backup(backup_path, restored_path)
 
         retained = self.services.retain_source(b"synthetic sanitized fixture")
         self.assertTrue(self.services.purge_source(retained["source_ref"]))

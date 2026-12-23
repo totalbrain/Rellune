@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from .backup import ArchiveBackupService, BackupVerification
 from .exporting import export_archive, export_json
 from .organization import OrganizationService
 from .persistence import SQLiteRepository
@@ -99,14 +100,16 @@ class ApplicationServices:
             account_id=account_id,
         )
 
-    def create_backup(self, destination: str | Path) -> dict[str, str]:
-        self.repository.backup(destination)
-        return {"backup": str(destination)}
+    def create_backup(self, destination: str | Path) -> BackupVerification:
+        return ArchiveBackupService.create_backup(self.repository, destination)
 
     @staticmethod
-    def restore_backup(source: str | Path, destination: str | Path) -> dict[str, str]:
-        SQLiteRepository.restore(source, destination)
-        return {"restored": str(destination)}
+    def verify_backup(path: str | Path) -> BackupVerification:
+        return ArchiveBackupService.verify(path)
+
+    @staticmethod
+    def restore_backup(source: str | Path, destination: str | Path) -> BackupVerification:
+        return ArchiveBackupService.restore(source, destination)
 
     def retain_source(self, content: bytes) -> dict:
         return self.repository.retain_source(content)
