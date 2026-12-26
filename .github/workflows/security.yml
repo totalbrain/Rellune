@@ -4,12 +4,11 @@ on:
     branches: [develop, alpha]
   pull_request:
     branches: [develop, alpha]
-  workflow_dispatch:
 permissions:
   contents: read
   security-events: write
 concurrency:
-  group: security-\${{ github.workflow }}-\${{ github.ref }}
+  group: security-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   codeql:
