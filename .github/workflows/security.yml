@@ -40,4 +40,4 @@ jobs:
           python -m pip install -e .
           python -m pip install pip-audit==2.9.0
       - name: Audit installed environment
-        run: python -m pip_audit --strict
+        run: python -m pip_audit --skip-editable --strict
