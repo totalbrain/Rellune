@@ -13,6 +13,10 @@ remote service or public API is required.
 
 ## Logical flow
 
+![Rellune local-first system architecture](../assets/architecture/rellune-system-architecture.svg)
+
+*Figure: Provider-specific adapters and the import pipeline map exports into the canonical model. SQLite stores canonical records; the FTS5 index is derived and rebuildable. See the logical flow below for application services and versioned export.*
+
 ```text
 Provider export
       |
