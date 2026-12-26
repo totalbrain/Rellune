@@ -14,7 +14,7 @@
 | 3 | PR Validation | `.github/workflows/pr-validation.yml` | New | Requires non-empty title and four sections from existing PR template | Does not approve/merge PRs, assign reviewers, or enforce branch protection. |
 | 4 | Documentation Check | `.github/workflows/docs.yml` | Existing, extended | Existing docs presence and branch-boundary check; now includes all new development workflow paths in forbidden list for `main`/`beta` | No full Markdown lint or external broken-link crawler. |
 | 5 | Issue Automation | `.github/workflows/issue-automation.yml` | New, read-only | Checks issue title/body and writes run summary | No labels, assignments, comments, milestones, dependency or Project-field writes by design. |
-| 6 | Repository Audit | `.github/workflows/repository-audit.yml` | New, manual/read-only | Checks required repository files and managed branch existence | Manual dispatch on `develop` only. No schedule: default branch is `main`, and governance keeps it documentation-only. |
+| 6 | Repository Audit | `.github/workflows/repository-audit.yml` | New, push-triggered/read-only | Checks required repository files and managed branch existence | Runs on pushes to `develop` only. No schedule: scheduled workflows are tied to the default branch (`main`), which governance keeps documentation-only. |
 | 7 | Release | `.github/workflows/release.yml` | New, readiness-only | On `v*` tag: checks tag/version, builds wheel, uploads 14-day artifact | Does not publish a GitHub Release. Tag must point to a commit containing this workflow. Human Release Authority retains publication. |
 
 ## Baseline facts read from `develop`
@@ -45,7 +45,7 @@ No workflow has yet been reported as failed by GitHub; no execution result is cl
 1. **Security / CodeQL — conditional blocker:** upload can fail if code scanning is unavailable/disabled or repository policy denies security-events upload.
 2. **Security / pip-audit — conditional failure:** intentionally fails if an unresolved vulnerable dependency is found.
 3. **PR Validation — policy failure:** intentionally fails if a PR omits required template headings.
-4. **Repository Audit — conditional failure:** fails if required files or managed branches are absent; runs only when manually dispatched on `develop`.
+4. **Repository Audit — conditional failure:** fails if required files or managed branches are absent; runs on pushes to `develop`.
 5. **Release Readiness — conditional failure:** fails if tag is not exactly `v` + package version or wheel build fails. A tag on a commit predating this workflow will not invoke it.
 6. **Documentation Check — known branch-boundary behavior:** it should fail if any development workflow listed in its forbidden set or product asset is introduced into `main`/`beta`; this is intentional protection, not an unexpected defect.
 
@@ -53,7 +53,7 @@ No workflow has yet been reported as failed by GitHub; no execution result is cl
 
 - Confirm GitHub parses and registers all seven workflows.
 - Observe CI, Security, PR Validation, and Documentation runs on a PR to `develop`.
-- Run Repository Audit manually on `develop` after merge.
+- Observe Repository Audit on a push to `develop` after merge.
 - Run Release Readiness only for an authorized version tag; do not create a tag solely as a test.
 - Verify actual code-scanning availability, branch protection, required status checks and Actions settings. Workflow YAML does not prove these settings are enabled.
 
