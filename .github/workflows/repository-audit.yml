@@ -1,0 +1,67 @@
+name: Repository Audit
+on:
+  push:
+    branches: [develop]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: repository-audit-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  audit:
+    name: Read-only repository governance audit
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout develop snapshot
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Inspect required files and managed branches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import subprocess
+          import sys
+          repo = os.environ["REPOSITORY"]
+          tracked = set(subprocess.check_output(["git", "ls-files"], text=True).splitlines())
+          required = [
+              "README.md", "CONTRIBUTING.md", "SECURITY.md",
+              ".github/CODEOWNERS", ".github/dependabot.yml",
+              ".github/workflows/ci.yml", ".github/workflows/docs.yml",
+              ".github/workflows/security.yml", ".github/workflows/pr-validation.yml",
+              ".github/workflows/issue-automation.yml",
+              ".github/workflows/repository-audit.yml",
+              ".github/workflows/release.yml",
+          ]
+          missing = [path for path in required if path not in tracked]
+          branch_result = subprocess.run(
+              ["gh", "api", f"repos/{repo}/branches?per_page=100"],
+              check=False, capture_output=True, text=True,
+          )
+          if branch_result.returncode:
+              print("::error::Could not read repository branches through GitHub API.")
+              print(branch_result.stderr)
+              sys.exit(1)
+          branches = {item["name"] for item in json.loads(branch_result.stdout)}
+          managed = {"develop", "alpha", "beta", "main"}
+          missing_branches = sorted(managed - branches)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as report:
+              report.write("# Repository Audit\n\n")
+              report.write("Mode: read-only. No repository, branch, issue, or project settings were changed.\n\n")
+              report.write(f"- Required files checked: {len(required)}\n")
+              report.write(f"- Managed branches found: {', '.join(sorted(managed & branches)) or 'none'}\n")
+              report.write(f"- Other branches visible: {len(branches - managed)}\n")
+              if missing:
+                  report.write("\n## Missing required files\n" + "\n".join(f"- {p}" for p in missing) + "\n")
+              if missing_branches:
+                  report.write("\n## Missing managed branches\n" + "\n".join(f"- {b}" for b in missing_branches) + "\n")
+          if missing or missing_branches:
+              print("::error::Repository audit found missing required files or managed branches.")
+              sys.exit(1)
+          print(f"Repository audit passed: {len(required)} files and {len(managed)} managed branches.")
+          PY

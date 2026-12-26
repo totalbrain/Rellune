@@ -1,0 +1,48 @@
+name: Issue Automation
+on:
+  issues:
+    types: [opened, edited, reopened]
+permissions:
+  contents: none
+  issues: read
+concurrency:
+  group: issue-intake-${{ github.event.issue.number }}
+  cancel-in-progress: true
+jobs:
+  intake-check:
+    name: Read-only issue intake check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate issue intake payload
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_URL: ${{ github.event.issue.html_url }}
+          ISSUE_ACTION: ${{ github.event.action }}
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os
+          title = (os.environ.get("ISSUE_TITLE") or "").strip()
+          body = (os.environ.get("ISSUE_BODY") or "").strip()
+          number = os.environ.get("ISSUE_NUMBER", "unknown")
+          action = os.environ.get("ISSUE_ACTION", "unknown")
+          url = os.environ.get("ISSUE_URL", "")
+          problems = []
+          if not title:
+              problems.append("Issue title is empty.")
+          if not body:
+              problems.append("Issue body is empty; use the relevant issue form.")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as report:
+              report.write(f"## Issue intake check — #{number}\n\n")
+              report.write(f"- Event: {action}\n- Issue: {url}\n")
+              report.write(f"- Title present: {bool(title)}\n")
+              report.write(f"- Body present: {bool(body)}\n")
+              report.write("- Mode: read-only; no labels, comments, assignments, or project fields changed.\n")
+              if problems:
+                  report.write("\n### Findings\n" + "\n".join(f"- {p}" for p in problems) + "\n")
+          for problem in problems:
+              print(f"::warning::{problem}")
+          print("Issue intake payload checked; no issue data was modified.")
+          PY
