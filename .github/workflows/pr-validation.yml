@@ -7,7 +7,7 @@ permissions:
   contents: read
   pull-requests: read
 concurrency:
-  group: pr-validation-\${{ github.event.pull_request.number }}
+  group: pr-validation-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 jobs:
   validate:
@@ -16,8 +16,8 @@ jobs:
     steps:
       - name: Check required PR sections
         env:
-          PR_TITLE: \${{ github.event.pull_request.title }}
-          PR_BODY: \${{ github.event.pull_request.body }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
         shell: bash
         run: |
           python - <<'PY'
