@@ -10,7 +10,7 @@
 | # | Capability | File | Status | Behavior | Limitations / prerequisites |
 |---:|---|---|---|---|---|
 | 1 | CI | `.github/workflows/ci.yml` | Existing, extended | Python 3.11–3.13 on Ubuntu and Windows; editable install, wheel build, compile, unittest, CLI smoke test | Requires runners and dependencies. Runtime results not yet observed. |
-| 2 | Security | `.github/workflows/security.yml` | New | CodeQL Python analysis and `pip-audit` dependency audit | Code scanning upload may be blocked by repository security settings. A vulnerable dependency intentionally fails the audit. |
+| 2 | Security | `.github/workflows/security.yml` | New | CodeQL Python analysis and `pip-audit` audit of a frozen non-editable installed environment | Code scanning upload may be blocked by repository security settings. The first audit attempt failed because pip-audit could not audit the repository's editable local package; the workflow was corrected to freeze non-editable packages into a requirements file before auditing. The corrected run is pending. |
 | 3 | PR Validation | `.github/workflows/pr-validation.yml` | New | Requires non-empty title and four sections from existing PR template | Does not approve/merge PRs, assign reviewers, or enforce branch protection. |
 | 4 | Documentation Check | `.github/workflows/docs.yml` | Existing, extended | Existing docs presence and branch-boundary check; now includes all new development workflow paths in forbidden list for `main`/`beta` | No full Markdown lint or external broken-link crawler. |
 | 5 | Issue Automation | `.github/workflows/issue-automation.yml` | New, read-only | Checks issue title/body and writes run summary | No labels, assignments, comments, milestones, dependency or Project-field writes by design. |
@@ -43,7 +43,7 @@ External Actions in the changed/new workflows use full commit SHAs resolved from
 No workflow has yet been reported as failed by GitHub; no execution result is claimed.
 
 1. **Security / CodeQL — conditional blocker:** upload can fail if code scanning is unavailable/disabled or repository policy denies security-events upload.
-2. **Security / pip-audit — conditional failure:** intentionally fails if an unresolved vulnerable dependency is found.
+2. **Security / pip-audit — first run failed for a tooling-input reason:** pip-audit was initially pointed at the editable local project, which is not on PyPI. The workflow now freezes non-editable packages and audits that requirements file; the corrected run has not yet been verified.
 3. **PR Validation — policy failure:** intentionally fails if a PR omits required template headings.
 4. **Repository Audit — conditional failure:** fails if required files or managed branches are absent; runs on pushes to `develop`.
 5. **Release Readiness — conditional failure:** fails if tag is not exactly `v` + package version or wheel build fails. A tag on a commit predating this workflow will not invoke it.
@@ -52,7 +52,7 @@ No workflow has yet been reported as failed by GitHub; no execution result is cl
 ## Validation still required
 
 - Confirm GitHub parses and registers all seven workflows.
-- Observe CI, Security, PR Validation, and Documentation runs on a PR to `develop`.
+- Observe CI, Security, PR Validation, and Documentation runs on a PR to `develop`; Security's corrected pip-audit run is specifically pending.
 - Observe Repository Audit on a push to `develop` after merge.
 - Run Release Readiness only for an authorized version tag; do not create a tag solely as a test.
 - Verify actual code-scanning availability, branch protection, required status checks and Actions settings. Workflow YAML does not prove these settings are enabled.
