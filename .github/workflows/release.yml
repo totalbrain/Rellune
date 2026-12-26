@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: release-readiness-\${{ github.ref }}
+  group: release-readiness-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   validate:
@@ -23,7 +23,7 @@ jobs:
           python-version: "3.11"
       - name: Verify tag matches package version
         env:
-          RELEASE_TAG: \${{ github.ref_name }}
+          RELEASE_TAG: ${{ github.ref_name }}
         run: |
           python - <<'PY'
           import os
@@ -44,7 +44,7 @@ jobs:
       - name: Upload release candidate artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: rellune-release-\${{ github.ref_name }}
+          name: rellune-release-${{ github.ref_name }}
           path: dist/*.whl
           if-no-files-found: error
           retention-days: 14
