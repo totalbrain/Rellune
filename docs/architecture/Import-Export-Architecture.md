@@ -16,6 +16,10 @@ Input archive
   -> persistence and indexing
 ```
 
+![Rellune import and search flow: import, normalize, canonical storage, indexing, search, browse, export, and backup](../assets/diagrams/import-search-flow.svg)
+
+*Figure: Conceptual Rellune import and search workflow.*
+
 The pipeline should process large archives incrementally and isolate provider-specific parsing behind an adapter contract.
 
 ## Adapter responsibilities

@@ -9,6 +9,10 @@ The canonical model must be provider-independent, loss-aware, versionable, searc
 
 ## Core entities
 
+![Rellune canonical data model: conversation, message, provenance, project and tag relationships](../assets/canonical-model.svg)
+
+*Figure: Canonical model diagram placeholder. The entity tables and relationship rules below remain authoritative.*
+
 | Entity | Purpose | Initial identity guidance |
 |---|---|---|
 | User / Account | Owner and isolation boundary for imported data. | Stable local identifier; one local account is sufficient for MVP. |

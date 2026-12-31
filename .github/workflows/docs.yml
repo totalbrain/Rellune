@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: documentation-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   documentation:
     name: Documentation
@@ -16,7 +20,7 @@ jobs:
     env:
       TARGET_BRANCH: ${{ github.event.pull_request.base.ref || github.ref_name }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Validate documentation branch boundary
         shell: bash
         run: |
@@ -39,6 +43,10 @@ jobs:
           forbidden_files = {
               "pyproject.toml",
               ".github/workflows/ci.yml",
+              ".github/workflows/security.yml",
+              ".github/workflows/pr-validation.yml",
+              ".github/workflows/issue-automation.yml",
+              ".github/workflows/repository-audit.yml",
               ".github/workflows/release.yml",
           }
 
