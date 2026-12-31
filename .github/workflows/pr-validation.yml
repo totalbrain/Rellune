@@ -1,0 +1,39 @@
+name: PR Validation
+on:
+  pull_request:
+    branches: [develop, alpha]
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+permissions:
+  contents: read
+  pull-requests: read
+concurrency:
+  group: pr-validation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    name: Validate PR description
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check required PR sections
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os
+          import sys
+          title = (os.environ.get("PR_TITLE") or "").strip()
+          body = os.environ.get("PR_BODY") or ""
+          required = ("## Summary", "## Change impact", "## Checklist", "## Validation")
+          missing = [section for section in required if section.casefold() not in body.casefold()]
+          if not title:
+              print("::error::Pull request title must not be empty.")
+              sys.exit(1)
+          if missing:
+              print("::error::Missing required PR template sections:")
+              for section in missing:
+                  print(f" - {section}")
+              sys.exit(1)
+          print("PR title and required template sections are present.")
+          PY

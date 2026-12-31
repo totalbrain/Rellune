@@ -10,6 +10,31 @@ from rellune_importer.persistence import SQLiteRepository
 
 
 class Stage7IntegrationTests(unittest.TestCase):
+    def test_cli_backup_restore_and_verify_use_verified_services(self):
+        fixture = Path(__file__).parent / "fixtures" / "virtual_export_fixture"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            database = root / "archive.sqlite3"
+            backup = root / "archive.backup.sqlite3"
+            restored = root / "restored.sqlite3"
+
+            with redirect_stdout(StringIO()):
+                self.assertEqual(main(["--database", str(database), "import", "virtual", str(fixture)]), 0)
+                backup_output = StringIO()
+                with redirect_stdout(backup_output):
+                    self.assertEqual(main(["--database", str(database), "backup", str(backup)]), 0)
+            self.assertTrue(json.loads(backup_output.getvalue())["valid"])
+
+            verify_output = StringIO()
+            with redirect_stdout(verify_output):
+                self.assertEqual(main(["verify-backup", str(backup)]), 0)
+            self.assertTrue(json.loads(verify_output.getvalue())["valid"])
+
+            restore_output = StringIO()
+            with redirect_stdout(restore_output):
+                self.assertEqual(main(["restore", str(backup), str(restored)]), 0)
+            self.assertTrue(json.loads(restore_output.getvalue())["valid"])
+
     def test_cli_imports_provider_neutral_directory_fixture(self):
         fixture = Path(__file__).parent / "fixtures" / "virtual_export_fixture"
         with tempfile.TemporaryDirectory() as directory:
